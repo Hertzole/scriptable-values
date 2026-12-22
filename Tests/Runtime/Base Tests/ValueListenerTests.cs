@@ -1,5 +1,8 @@
-﻿using System.Collections;
+﻿#nullable enable
+
+using System.Collections;
 using NUnit.Framework;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine.TestTools;
 using Assert = UnityEngine.Assertions.Assert;
 
@@ -8,7 +11,8 @@ namespace Hertzole.ScriptableValues.Tests
     public abstract class ValueListenerTest<TListener, TType, TValue> : BaseRuntimeTest
         where TListener : ScriptableValueListener<TValue> where TType : ScriptableValue<TValue>
     {
-        private static TValue[] values;
+        [NoAutoStaticsCleanup]
+        private static TValue[]? values;
 
         public static TValue[] StaticsValue
         {

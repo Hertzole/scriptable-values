@@ -77,34 +77,6 @@ namespace Hertzole.ScriptableValues
             }
         }
 
-        /// <summary>
-        ///     Gets or sets the element at the specified index.
-        /// </summary>
-        public T this[int index]
-        {
-            get { return list[index]; }
-            set { SetValue(index, value); }
-        }
-
-        object? IList.this[int index]
-        {
-            get { return list[index]; }
-            set
-            {
-                Guard.ThrowIfNullAndNullsAreIllegal<T>(value, nameof(value));
-
-                try
-                {
-                    this[index] = (T) value!;
-                }
-                catch (InvalidCastException)
-                {
-                    // The item was not the correct type, throw an exception.
-                    ThrowHelper.ThrowWrongExpectedValueType<T>(value);
-                }
-            }
-        }
-
         /// <inheritdoc cref="ScriptableList.IsReadOnly" />
         public override bool IsReadOnly
         {
@@ -140,6 +112,34 @@ namespace Hertzole.ScriptableValues
         bool IList.IsFixedSize
         {
             get { return isReadOnly; }
+        }
+
+        /// <summary>
+        ///     Gets or sets the element at the specified index.
+        /// </summary>
+        public T this[int index]
+        {
+            get { return list[index]; }
+            set { SetValue(index, value); }
+        }
+
+        object? IList.this[int index]
+        {
+            get { return list[index]; }
+            set
+            {
+                Guard.ThrowIfNullAndNullsAreIllegal<T>(value, nameof(value));
+
+                try
+                {
+                    this[index] = (T) value!;
+                }
+                catch (InvalidCastException)
+                {
+                    // The item was not the correct type, throw an exception.
+                    ThrowHelper.ThrowWrongExpectedValueType<T>(value);
+                }
+            }
         }
 
 #if UNITY_EDITOR
@@ -774,7 +774,7 @@ namespace Hertzole.ScriptableValues
         /// </summary>
         /// <param name="value">The object to locate in the list.</param>
         /// <returns>The zero-based index of the first occurrence of item within the entire list, if found; otherwise, -1.</returns>
-        int IList.IndexOf(object value)
+        int IList.IndexOf(object? value)
         {
             // Check if the value is the same type as the generic type.
             if (EqualityHelper.IsSameType(value, out T? newValue))
@@ -943,7 +943,7 @@ namespace Hertzole.ScriptableValues
         /// </summary>
         /// <param name="value">The object to remove from the list.</param>
         /// <exception cref="System.Data.ReadOnlyException">If the object is read-only and the application is playing.</exception>
-        void IList.Remove(object value)
+        void IList.Remove(object? value)
         {
             // Check if the value is the same type as the generic type.
             if (EqualityHelper.IsSameType(value, out T? newValue))

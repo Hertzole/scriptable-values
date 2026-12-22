@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using NUnit.Framework;
+using Unity.Scripting.LifecycleManagement;
 using Assert = UnityEngine.Assertions.Assert;
 
 namespace Hertzole.ScriptableValues.Tests
@@ -259,13 +260,15 @@ namespace Hertzole.ScriptableValues.Tests
             NotifyCollectionChangedEventArgs args = tracker.NotifyCollectionChangedArgs;
             Assert.IsTrue(tracker.HasBeenInvoked(), "The event has not been invoked.");
             Assert.AreEqual(NotifyCollectionChangedAction.Replace, args.Action);
-            Assert.AreEqual(5, args.OldItems.Count, "The old items length is not correct.");
-            Assert.AreEqual(5, args.NewItems.Count, "The new items length is not correct.");
+            Assert.IsNotNull(args.OldItems);
+            Assert.IsNotNull(args.NewItems);
+            Assert.AreEqual(5, args.OldItems!.Count, "The old items length is not correct.");
+            Assert.AreEqual(5, args.NewItems!.Count, "The new items length is not correct.");
 
             for (int i = 0; i < 5; i++)
             {
-                Assert.AreEqual(items[i + 2], (int) args.OldItems[i]);
-                Assert.AreEqual(list[i + 2], (int) args.NewItems[i]);
+                Assert.AreEqual(items[i + 2], (int) (args.OldItems[i] ?? throw new InvalidCastException("Object was null.")));
+                Assert.AreEqual(list[i + 2], (int) (args.NewItems[i] ?? throw new InvalidCastException("Object was null.")));
             }
         }
 
@@ -444,19 +447,30 @@ namespace Hertzole.ScriptableValues.Tests
         private static void AssertIsArgsSorted<T>(T[] original, IList<T> newList, NotifyCollectionChangedEventArgs args)
         {
             Assert.AreEqual(NotifyCollectionChangedAction.Replace, args.Action, "The action is not correct.");
-            Assert.AreEqual(original.Length, args.OldItems.Count, "The old items length is not correct.");
-            Assert.AreEqual(original.Length, args.NewItems.Count, "The new items length is not correct.");
+            Assert.IsNotNull(args.OldItems);
+            Assert.IsNotNull(args.OldItems);
+            Assert.AreEqual(original.Length, args.OldItems!.Count, "The old items length is not correct.");
+            Assert.AreEqual(original.Length, args.NewItems!.Count, "The new items length is not correct.");
 
             for (int i = 0; i < original.Length; i++)
             {
-                Assert.AreEqual(original[i], (T) args.OldItems[i]);
-                Assert.AreEqual(newList[i], (T) args.NewItems[i]);
+                Assert.AreEqual(original[i], (T) (args.OldItems[i] ?? throw new InvalidCastException("Object was null.")));
+                Assert.AreEqual(newList[i], (T) (args.NewItems[i] ?? throw new InvalidCastException("Object was null.")));
             }
         }
 
-        private class ReverseComparer : IComparer<int>
+        internal partial class ReverseComparer : IComparer<int>
         {
-            public static ReverseComparer Instance { get; } = new ReverseComparer();
+            [NoAutoStaticsCleanup]
+            public static ReverseComparer Instance { get; private set; } = new ReverseComparer();
+            
+            #if UNITY_6000_5_OR_NEWER
+            [OnCodeDeinitializing]
+            private static void OnCodeDeinitializing()
+            {
+                Instance = null!;
+            }
+            #endif
 
             public int Compare(int x, int y)
             {

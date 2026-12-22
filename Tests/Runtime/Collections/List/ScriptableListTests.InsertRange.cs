@@ -83,7 +83,8 @@ namespace Hertzole.ScriptableValues.Tests
             Assert.IsTrue(tracker.HasBeenInvoked());
 
             Assert.AreEqual(index, args.NewStartingIndex);
-            AssertArraysAreEqual(insertItems, args.NewItems.Cast<int>().ToArray());
+            Assert.IsNotNull(args.NewItems);
+            AssertArraysAreEqual(insertItems, args.NewItems!.Cast<int>().ToArray());
 
             Assert.IsNull(args.OldItems);
             Assert.AreEqual(-1, args.OldStartingIndex);

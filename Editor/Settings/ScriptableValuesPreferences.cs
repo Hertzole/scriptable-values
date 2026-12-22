@@ -3,13 +3,14 @@
 using System;
 using System.Collections.Generic;
 using Hertzole.ScriptableValues.Debugging;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Hertzole.ScriptableValues.Editor
 {
-    internal sealed class ScriptableValuesPreferences : SettingsProvider
+    internal sealed partial class ScriptableValuesPreferences : SettingsProvider
     {
         public static bool CollectStackTraces
         {
@@ -26,7 +27,16 @@ namespace Hertzole.ScriptableValues.Editor
 
         private ScriptableValuesPreferences(string path, SettingsScope scopes, IEnumerable<string>? keywords = null) : base(path, scopes, keywords) { }
 
+        [NoAutoStaticsCleanup]
         public static event Action<bool>? OnCollectStackTracesChanged;
+
+#if UNITY_6000_5_OR_NEWER
+        [OnCodeDeinitializing]
+        private static void OnCodeDeinitializing()
+        {
+            OnCollectStackTracesChanged = null;
+        }
+#endif
 
         public override void OnActivate(string searchContext, VisualElement rootElement)
         {

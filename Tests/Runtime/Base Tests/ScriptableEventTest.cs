@@ -1,15 +1,19 @@
-﻿using System;
+﻿#nullable enable
+
+using System;
 using System.Collections;
 using System.ComponentModel;
 using NUnit.Framework;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using Assert = UnityEngine.Assertions.Assert;
 
 namespace Hertzole.ScriptableValues.Tests
 {
-    public class ScriptableEventTest<TType, TValue> : BaseScriptableEventTest<TType> where TType : ScriptableEvent<TValue>
+    public partial class ScriptableEventTest<TType, TValue> : BaseScriptableEventTest<TType> where TType : ScriptableEvent<TValue>
     {
-        private static TValue[] values;
+        [AutoStaticsCleanup]
+        private static TValue[]? values = null;
 
         public static TValue[] StaticsValue
         {
@@ -23,8 +27,8 @@ namespace Hertzole.ScriptableValues.Tests
                 yield return MakePropertyChangeTestCase<TType>(ScriptableEvent.previousArgsChanging, ScriptableEvent.previousArgsChanged,
                     i =>
                     {
-                        i.Invoke(MakeDifferentValue(i.PreviousArgs)); // Invoke twice because the first previous args is probably the default value already.
-                        i.Invoke(MakeDifferentValue(i.PreviousArgs));
+                        i.Invoke(MakeDifferentValue(i.PreviousArgs!)); // Invoke twice because the first previous args is probably the default value already.
+                        i.Invoke(MakeDifferentValue(i.PreviousArgs!));
                     });
             }
         }
@@ -73,7 +77,7 @@ namespace Hertzole.ScriptableValues.Tests
             Assert.AreEqual(1, context.invokeCount, "Invoke count should still be 1.");
             return;
 
-            void InstanceOnInvoked(object o, TValue e)
+            void InstanceOnInvoked(object? o, TValue e)
             {
                 Assert.AreEqual(o, sender);
                 Assert.AreEqual(e, value);
@@ -130,7 +134,7 @@ namespace Hertzole.ScriptableValues.Tests
             Assert.AreEqual(1, context.invokeCount, "Invoke count should still be 1.");
             return;
 
-            void InstanceOnInvoked(object o, TValue e)
+            void InstanceOnInvoked(object? o, TValue e)
             {
                 Assert.AreEqual(instance, o);
                 Assert.AreEqual(e, value);
@@ -189,7 +193,7 @@ namespace Hertzole.ScriptableValues.Tests
             // Cleanup
             instance.OnInvoked -= OnInvoked;
 
-            void OnInvoked(object sender, int e)
+            void OnInvoked(object? sender, int e)
             {
                 invoked = true;
             }

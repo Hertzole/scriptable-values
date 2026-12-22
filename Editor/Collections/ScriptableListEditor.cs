@@ -145,7 +145,7 @@ namespace Hertzole.ScriptableValues.Editor
             }
 
             textField.label = $"Element {index}";
-            textField.value = listValue[index];
+            textField.value = listValue[index] ?? "null";
         }
 
         private void UpdateVisibility(bool readOnly)

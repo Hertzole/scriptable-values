@@ -61,7 +61,7 @@ namespace Hertzole.ScriptableValues.Tests
         }
 
         private static bool TryGetType<T>(TValue obj,
-#if NETSTANDARD2_1
+#if NETSTANDARD2_1 || NET5_0_OR_GREATER
             [NotNullWhen(true)]
 #endif
             out T? value) where T : class

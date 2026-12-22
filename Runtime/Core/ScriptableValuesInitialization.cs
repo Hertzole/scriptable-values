@@ -1,15 +1,27 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
 
 namespace Hertzole.ScriptableValues
 {
-    internal static class ScriptableValuesInitialization
+    internal static partial class ScriptableValuesInitialization
     {
+        [NoAutoStaticsCleanup]
         private static readonly List<IScriptableValueCallbacks> objectsToEnable = new List<IScriptableValueCallbacks>();
+        [NoAutoStaticsCleanup]
         private static readonly List<IScriptableValueCallbacks> objectsToDisable = new List<IScriptableValueCallbacks>();
+
+#if UNITY_6000_5_OR_NEWER
+        [OnCodeDeinitializing]
+        private static void OnCodeDeinitializing()
+        {
+            objectsToEnable.Clear();
+            objectsToDisable.Clear();
+        }
+#endif
 
         [InitializeOnLoadMethod]
         private static void InitInEditor()

@@ -92,7 +92,7 @@ namespace Hertzole.ScriptableValues.Tests
             }
         }
 
-        private void OnCollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+        private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
             notifyCollectionChangedEventArgs = e;
         }

@@ -36,17 +36,17 @@ namespace Hertzole.ScriptableValues.Editor
         {
             if (countAllLabel != null)
             {
-                countAllLabel.value = countAllProperty.GetValue(target).ToString();
+                countAllLabel.value = countAllProperty.GetValue(target)!.ToString() ?? "0";
             }
 
             if (countActiveLabel != null)
             {
-                countActiveLabel.value = countActiveProperty.GetValue(target).ToString();
+                countActiveLabel.value = countActiveProperty.GetValue(target)!.ToString() ?? "0";
             }
 
             if (countInactiveLabel != null)
             {
-                countInactiveLabel.value = countInactiveProperty.GetValue(target).ToString();
+                countInactiveLabel.value = countInactiveProperty.GetValue(target)!.ToString() ?? "0";
             }
         }
 

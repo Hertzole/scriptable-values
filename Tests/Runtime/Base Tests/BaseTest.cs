@@ -18,11 +18,17 @@ using Random = UnityEngine.Random;
 #if SCRIPTABLE_VALUES_DO_UI_TOOLKIT
 using UnityEngine.UIElements;
 #endif
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
 
 namespace Hertzole.ScriptableValues.Tests
 {
     public abstract partial class BaseTest
     {
+        #if UNITY_6000_5_OR_NEWER
+        [AutoStaticsCleanup]
+        #endif
         protected static readonly List<Object> objects = new List<Object>();
 
         public static readonly bool[] bools = { true, false };
@@ -363,12 +369,12 @@ namespace Hertzole.ScriptableValues.Tests
             return result;
         }
 
-        protected static void AssertIsSorted<T>(IReadOnlyList<T> actual, Comparison<T> comparison)
+        protected static void AssertIsSorted<T>(IReadOnlyList<T> actual, Comparison<T?> comparison)
         {
-            AssertIsSorted(actual, 0, actual.Count, new ComparisonComparer<T>(comparison));
+            AssertIsSorted(actual, 0, actual.Count, new ComparisonComparer<T?>(comparison));
         }
 
-        protected static void AssertIsSorted<T>(IReadOnlyList<T> actual, int index, int count, IComparer<T>? comparer = null)
+        protected static void AssertIsSorted<T>(IReadOnlyList<T> actual, int index, int count, IComparer<T?>? comparer = null)
         {
             T[] expected = new T[actual.Count];
             for (int i = 0; i < actual.Count; i++)
@@ -452,18 +458,18 @@ namespace Hertzole.ScriptableValues.Tests
             ((INotifyBindablePropertyChanged) instance).propertyChanged -= OnBindablePropertyChanged;
 #endif
 
-            void OnPropertyChanged(object _, PropertyChangedEventArgs args)
+            void OnPropertyChanged(object? _, PropertyChangedEventArgs args)
             {
                 changedEventArgs.Add(args);
             }
 
-            void OnPropertyChanging(object _, PropertyChangingEventArgs args)
+            void OnPropertyChanging(object? _, PropertyChangingEventArgs args)
             {
                 changingEventArgs.Add(args);
             }
 
 #if SCRIPTABLE_VALUES_DO_UI_TOOLKIT
-            void OnBindablePropertyChanged(object _, BindablePropertyChangedEventArgs args)
+            void OnBindablePropertyChanged(object? _, BindablePropertyChangedEventArgs args)
             {
                 bindableEventArgs.Add(args);
             }
@@ -478,16 +484,16 @@ namespace Hertzole.ScriptableValues.Tests
             return new TestCaseData(changingArgs, changedArgs, setValue).SetName(string.IsNullOrEmpty(name) ? changedArgs.PropertyName : name);
         }
 
-        private sealed class ComparisonComparer<T> : IComparer<T>
+        private sealed class ComparisonComparer<T> : IComparer<T?>
         {
-            private readonly Comparison<T> comparison;
+            private readonly Comparison<T?> comparison;
 
-            public ComparisonComparer(Comparison<T> comparison)
+            public ComparisonComparer(Comparison<T?> comparison)
             {
                 this.comparison = comparison;
             }
 
-            public int Compare(T x, T y)
+            public int Compare(T? x, T? y)
             {
                 return comparison.Invoke(x, y);
             }

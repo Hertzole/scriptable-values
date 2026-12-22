@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using Hertzole.ScriptableValues.Helpers;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Assertions;
 #if SCRIPTABLE_VALUES_PROPERTIES
@@ -22,14 +23,20 @@ namespace Hertzole.ScriptableValues
 #endif
     public abstract class ScriptablePool : RuntimeScriptableObject
     {
-        public static readonly PropertyChangingEventArgs countAllChangingEventArgs = new PropertyChangingEventArgs(nameof(CountAll));
+        [NoAutoStaticsCleanup]
         public static readonly PropertyChangedEventArgs countAllChangedEventArgs = new PropertyChangedEventArgs(nameof(CountAll));
-
-        public static readonly PropertyChangingEventArgs countActiveChangingEventArgs = new PropertyChangingEventArgs(nameof(CountActive));
+        [NoAutoStaticsCleanup]
         public static readonly PropertyChangedEventArgs countActiveChangedEventArgs = new PropertyChangedEventArgs(nameof(CountActive));
-
-        public static readonly PropertyChangingEventArgs countInactiveChangingEventArgs = new PropertyChangingEventArgs(nameof(CountInactive));
+        [NoAutoStaticsCleanup]
         public static readonly PropertyChangedEventArgs countInactiveChangedEventArgs = new PropertyChangedEventArgs(nameof(CountInactive));
+        [NoAutoStaticsCleanup]
+        public static readonly PropertyChangingEventArgs countAllChangingEventArgs = new PropertyChangingEventArgs(nameof(CountAll));
+
+        [NoAutoStaticsCleanup]
+        public static readonly PropertyChangingEventArgs countActiveChangingEventArgs = new PropertyChangingEventArgs(nameof(CountActive));
+
+        [NoAutoStaticsCleanup]
+        public static readonly PropertyChangingEventArgs countInactiveChangingEventArgs = new PropertyChangingEventArgs(nameof(CountInactive));
 
         /// <summary>
         ///     How many total objects that the pool is keeping track of.
@@ -74,12 +81,11 @@ namespace Hertzole.ScriptableValues
     /// <typeparam name="T">The type of to pool. Must be a class.</typeparam>
     public abstract partial class ScriptablePool<T> : ScriptablePool, IPoolCallbacks<T> where T : class
     {
-        internal readonly List<T> activeObjects = new List<T>();
-        internal readonly Stack<T> pool = new Stack<T>();
-
         private int countAll;
         private int countActive;
         private int countInactive;
+        internal readonly List<T> activeObjects = new List<T>();
+        internal readonly Stack<T> pool = new Stack<T>();
 
         /// <inheritdoc />
         public sealed override int CountAll
@@ -195,7 +201,7 @@ namespace Hertzole.ScriptableValues
             }
 
             // Destroy all inactive objects.
-            while (pool.TryPop(out T item))
+            while (pool.TryPop(out T? item))
             {
                 DestroyObjectInternal(item);
             }

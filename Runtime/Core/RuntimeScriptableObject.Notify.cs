@@ -27,12 +27,12 @@ namespace Hertzole.ScriptableValues
         private event PropertyChangingEventHandler? OnNotifyPropertyChanging;
         private event PropertyChangedEventHandler? OnNotifyPropertyChanged;
 
-        event PropertyChangingEventHandler INotifyPropertyChanging.PropertyChanging
+        event PropertyChangingEventHandler? INotifyPropertyChanging.PropertyChanging
         {
             add { OnNotifyPropertyChanging += value; }
             remove { OnNotifyPropertyChanging -= value; }
         }
-        event PropertyChangedEventHandler INotifyPropertyChanged.PropertyChanged
+        event PropertyChangedEventHandler? INotifyPropertyChanged.PropertyChanged
         {
             add { OnNotifyPropertyChanged += value; }
             remove { OnNotifyPropertyChanged -= value; }
@@ -92,8 +92,9 @@ namespace Hertzole.ScriptableValues
         protected void NotifyPropertyChanged(PropertyChangedEventArgs args)
         {
             Assert.IsNotNull(args);
+            Assert.IsNotNull(args.PropertyName);
 
-            NotifyUnityPropertyChanged(args.PropertyName);
+            NotifyUnityPropertyChanged(args.PropertyName!);
             OnNotifyPropertyChanged?.Invoke(this, args);
         }
 
@@ -154,7 +155,7 @@ namespace Hertzole.ScriptableValues
                 return false;
             }
 
-            return SetFieldInternal(ref field, newValue, changingArgs, changedArgs, changedArgs.PropertyName);
+            return SetFieldInternal(ref field, newValue, changingArgs, changedArgs, changedArgs.PropertyName!);
         }
 
         private bool SetFieldInternal<T>(ref T field,
@@ -165,6 +166,7 @@ namespace Hertzole.ScriptableValues
         {
             Assert.IsNotNull(changingArgs);
             Assert.IsNotNull(changedArgs);
+            Assert.IsNotNull(propertyName);
 
             if (changingArgs != null)
             {

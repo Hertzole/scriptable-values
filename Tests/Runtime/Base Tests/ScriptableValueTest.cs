@@ -1,10 +1,14 @@
-﻿using NUnit.Framework;
+﻿#nullable enable
+
+using NUnit.Framework;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Hertzole.ScriptableValues.Tests
 {
     public abstract class ScriptableValueTest<TType, TValue> : BaseScriptableValueTest<TType, TValue> where TType : ScriptableValue<TValue>
     {
-        private static TValue[] values;
+        [NoAutoStaticsCleanup]
+        private static TValue[]? values;
 
         public static TValue[] StaticsValue
         {

@@ -96,7 +96,7 @@ namespace Hertzole.ScriptableValues
         /// <summary>
         ///     Called when the target event is invoked.
         /// </summary>
-        private void OnEventInvoked(object sender, EventArgs eventArgs)
+        private void OnEventInvoked(object? sender, EventArgs eventArgs)
         {
             if (!OnBeforeEventInvoked(sender))
             {
@@ -113,7 +113,7 @@ namespace Hertzole.ScriptableValues
         /// </summary>
         /// <param name="sender">The object that sent the event.</param>
         /// <returns><c>true</c> if the event should be invoked; otherwise, <c>false</c>.</returns>
-        protected virtual bool OnBeforeEventInvoked(object sender)
+        protected virtual bool OnBeforeEventInvoked(object? sender)
         {
             return true;
         }
@@ -122,6 +122,6 @@ namespace Hertzole.ScriptableValues
         ///     Called after the event is invoked.
         /// </summary>
         /// <param name="sender">The object that sent the event.</param>
-        protected virtual void OnAfterEventInvoked(object sender) { }
+        protected virtual void OnAfterEventInvoked(object? sender) { }
     }
 }

@@ -9,6 +9,7 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using Hertzole.ScriptableValues.Helpers;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Assertions;
 using Debug = UnityEngine.Debug;
@@ -27,27 +28,25 @@ namespace Hertzole.ScriptableValues
 #endif
     public abstract class ScriptableDictionary : RuntimeScriptableObject, ICanBeReadOnly, INotifyCollectionChanged
     {
+        [NoAutoStaticsCleanup]
         public static readonly PropertyChangedEventArgs isReadOnlyChangedEventArgs = new PropertyChangedEventArgs(nameof(IsReadOnly));
-        public static readonly PropertyChangingEventArgs isReadOnlyChangingEventArgs = new PropertyChangingEventArgs(nameof(IsReadOnly));
 
+        [NoAutoStaticsCleanup]
         public static readonly PropertyChangedEventArgs setEqualityCheckChangedEventArgs = new PropertyChangedEventArgs(nameof(SetEqualityCheck));
-        public static readonly PropertyChangingEventArgs setEqualityCheckChangingEventArgs = new PropertyChangingEventArgs(nameof(SetEqualityCheck));
 
+        [NoAutoStaticsCleanup]
         public static readonly PropertyChangedEventArgs clearOnStartChangedEventArgs = new PropertyChangedEventArgs(nameof(ClearOnStart));
-        public static readonly PropertyChangingEventArgs clearOnStartChangingEventArgs = new PropertyChangingEventArgs(nameof(ClearOnStart));
 
+        [NoAutoStaticsCleanup]
         public static readonly PropertyChangedEventArgs countChangedEventArgs = new PropertyChangedEventArgs(nameof(Count));
+        [NoAutoStaticsCleanup]
+        public static readonly PropertyChangingEventArgs isReadOnlyChangingEventArgs = new PropertyChangingEventArgs(nameof(IsReadOnly));
+        [NoAutoStaticsCleanup]
+        public static readonly PropertyChangingEventArgs setEqualityCheckChangingEventArgs = new PropertyChangingEventArgs(nameof(SetEqualityCheck));
+        [NoAutoStaticsCleanup]
+        public static readonly PropertyChangingEventArgs clearOnStartChangingEventArgs = new PropertyChangingEventArgs(nameof(ClearOnStart));
+        [NoAutoStaticsCleanup]
         public static readonly PropertyChangingEventArgs countChangingEventArgs = new PropertyChangingEventArgs(nameof(Count));
-
-        // Internal event for the INotifyCollectionChanged interface as we don't want to expose that event directly.
-        private event NotifyCollectionChangedEventHandler? OnInternalCollectionChanged;
-
-        /// <inheritdoc />
-        event NotifyCollectionChangedEventHandler INotifyCollectionChanged.CollectionChanged
-        {
-            add { OnInternalCollectionChanged += value; }
-            remove { OnInternalCollectionChanged -= value; }
-        }
 
         /// <summary>
         ///     If <c>true</c>, an equality check will be run before setting an item through the indexer to make sure the new
@@ -86,6 +85,16 @@ namespace Hertzole.ScriptableValues
         [CreateProperty]
 #endif
         public abstract bool IsReadOnly { get; set; }
+
+        // Internal event for the INotifyCollectionChanged interface as we don't want to expose that event directly.
+        private event NotifyCollectionChangedEventHandler? OnInternalCollectionChanged;
+
+        /// <inheritdoc />
+        event NotifyCollectionChangedEventHandler? INotifyCollectionChanged.CollectionChanged
+        {
+            add { OnInternalCollectionChanged += value; }
+            remove { OnInternalCollectionChanged -= value; }
+        }
 
         internal virtual bool IsValid()
         {
@@ -166,9 +175,9 @@ namespace Hertzole.ScriptableValues
     /// <typeparam name="TValue">The value of the dictionary.</typeparam>
     public abstract partial class ScriptableDictionary<TKey, TValue> : ScriptableDictionary,
         ISerializationCallbackReceiver,
-        IDictionary<TKey, TValue>,
-        IReadOnlyDictionary<TKey, TValue>,
-        INotifyScriptableCollectionChanged<KeyValuePair<TKey, TValue>>,
+        IDictionary<TKey, TValue?>,
+        IReadOnlyDictionary<TKey, TValue?>,
+        INotifyScriptableCollectionChanged<KeyValuePair<TKey, TValue?>>,
         IDictionary where TKey : notnull
     {
         [SerializeField]
@@ -200,11 +209,122 @@ namespace Hertzole.ScriptableValues
 #if SCRIPTABLE_VALUES_PROPERTIES
         [DontCreateProperty]
 #endif
-        internal List<TValue> values = new List<TValue>();
+        internal List<TValue?> values = new List<TValue?>();
 
         private int count = 0;
 
-        internal Dictionary<TKey, TValue> dictionary = new Dictionary<TKey, TValue>();
+        internal Dictionary<TKey, TValue?> dictionary = new Dictionary<TKey, TValue?>();
+
+        /// <summary>
+        ///     Gets or sets the <see cref="IEqualityComparer{T}" /> that is used to determine equality of keys for the
+        ///     <see cref="ScriptableDictionary{TKey,TValue}" />.
+        /// </summary>
+        public IEqualityComparer<TKey> Comparer
+        {
+            get { return dictionary.Comparer; }
+            set
+            {
+                // If you update the comparer, we need to re-create the whole dictionary.
+                // Make sure it's a new comparer than the old one.
+                if (!EqualityComparer<IEqualityComparer<TKey>>.Default.Equals(dictionary.Comparer, value))
+                {
+                    Dictionary<TKey, TValue?> newDictionary = new Dictionary<TKey, TValue?>(dictionary, value);
+
+                    dictionary = newDictionary;
+                }
+            }
+        }
+
+        /// <inheritdoc />
+        public override bool SetEqualityCheck
+        {
+            get { return setEqualityCheck; }
+            set { SetField(ref setEqualityCheck, value, setEqualityCheckChangingEventArgs, setEqualityCheckChangedEventArgs); }
+        }
+
+        /// <inheritdoc />
+        public override bool ClearOnStart
+        {
+            get { return clearOnStart; }
+            set { SetField(ref clearOnStart, value, clearOnStartChangingEventArgs, clearOnStartChangedEventArgs); }
+        }
+
+        /// <summary>
+        ///     Gets a collection containing the keys in the dictionary.
+        /// </summary>
+        public Dictionary<TKey, TValue?>.KeyCollection Keys
+        {
+            get { return dictionary.Keys; }
+        }
+
+        /// <summary>
+        ///     Gets a collection containing the values in the <see cref="ScriptableDictionary{TKey,TValue}" />.
+        /// </summary>
+        public Dictionary<TKey, TValue?>.ValueCollection Values
+        {
+            get { return dictionary.Values; }
+        }
+
+        bool IDictionary.IsFixedSize
+        {
+            get { return isReadOnly; }
+        }
+        bool ICollection.IsSynchronized
+        {
+            get { return false; }
+        }
+        object ICollection.SyncRoot
+        {
+            get { return this; }
+        }
+        ICollection IDictionary.Values
+        {
+            get { return dictionary.Values; }
+        }
+        ICollection IDictionary.Keys
+        {
+            get { return dictionary.Keys; }
+        }
+
+        /// <inheritdoc cref="ScriptableDictionary.Count" />
+        public sealed override int Count
+        {
+            get
+            {
+                Assert.AreEqual(dictionary.Count, count, "Dictionary count is not the same as the internal count.");
+                return count;
+            }
+            protected set
+            {
+                SetField(ref count, value, countChangingEventArgs, countChangedEventArgs);
+                Assert.AreEqual(dictionary.Count, count);
+            }
+        }
+
+        /// <inheritdoc cref="ScriptableDictionary.IsReadOnly" />
+        public override bool IsReadOnly
+        {
+            get { return isReadOnly; }
+            set { SetField(ref isReadOnly, value, isReadOnlyChangingEventArgs, isReadOnlyChangedEventArgs); }
+        }
+        ICollection<TKey> IDictionary<TKey, TValue?>.Keys
+        {
+            get { return dictionary.Keys; }
+        }
+
+        ICollection<TValue?> IDictionary<TKey, TValue?>.Values
+        {
+            get { return dictionary.Values; }
+        }
+
+        IEnumerable<TKey> IReadOnlyDictionary<TKey, TValue?>.Keys
+        {
+            get { return dictionary.Keys; }
+        }
+        IEnumerable<TValue?> IReadOnlyDictionary<TKey, TValue?>.Values
+        {
+            get { return dictionary.Values; }
+        }
 
         object? IDictionary.this[object key]
         {
@@ -233,128 +353,17 @@ namespace Hertzole.ScriptableValues
             }
         }
 
-        public TValue this[TKey key]
+        public TValue? this[TKey key]
         {
             get { return dictionary[key]; }
             set { SetValue(key, value); }
         }
 
         /// <summary>
-        ///     Gets or sets the <see cref="IEqualityComparer{T}" /> that is used to determine equality of keys for the
-        ///     <see cref="ScriptableDictionary{TKey,TValue}" />.
-        /// </summary>
-        public IEqualityComparer<TKey> Comparer
-        {
-            get { return dictionary.Comparer; }
-            set
-            {
-                // If you update the comparer, we need to re-create the whole dictionary.
-                // Make sure it's a new comparer than the old one.
-                if (!EqualityComparer<IEqualityComparer<TKey>>.Default.Equals(dictionary.Comparer, value))
-                {
-                    Dictionary<TKey, TValue> newDictionary = new Dictionary<TKey, TValue>(dictionary, value);
-
-                    dictionary = newDictionary;
-                }
-            }
-        }
-
-        /// <inheritdoc cref="ScriptableDictionary.Count" />
-        public sealed override int Count
-        {
-            get
-            {
-                Assert.AreEqual(dictionary.Count, count, "Dictionary count is not the same as the internal count.");
-                return count;
-            }
-            protected set
-            {
-                SetField(ref count, value, countChangingEventArgs, countChangedEventArgs);
-                Assert.AreEqual(dictionary.Count, count);
-            }
-        }
-
-        /// <inheritdoc cref="ScriptableDictionary.IsReadOnly" />
-        public override bool IsReadOnly
-        {
-            get { return isReadOnly; }
-            set { SetField(ref isReadOnly, value, isReadOnlyChangingEventArgs, isReadOnlyChangedEventArgs); }
-        }
-
-        /// <inheritdoc />
-        public override bool SetEqualityCheck
-        {
-            get { return setEqualityCheck; }
-            set { SetField(ref setEqualityCheck, value, setEqualityCheckChangingEventArgs, setEqualityCheckChangedEventArgs); }
-        }
-
-        /// <inheritdoc />
-        public override bool ClearOnStart
-        {
-            get { return clearOnStart; }
-            set { SetField(ref clearOnStart, value, clearOnStartChangingEventArgs, clearOnStartChangedEventArgs); }
-        }
-
-        /// <summary>
-        ///     Gets a collection containing the keys in the dictionary.
-        /// </summary>
-        public Dictionary<TKey, TValue>.KeyCollection Keys
-        {
-            get { return dictionary.Keys; }
-        }
-
-        /// <summary>
-        ///     Gets a collection containing the values in the <see cref="ScriptableDictionary{TKey,TValue}" />.
-        /// </summary>
-        public Dictionary<TKey, TValue>.ValueCollection Values
-        {
-            get { return dictionary.Values; }
-        }
-
-        bool IDictionary.IsFixedSize
-        {
-            get { return isReadOnly; }
-        }
-        bool ICollection.IsSynchronized
-        {
-            get { return false; }
-        }
-        object ICollection.SyncRoot
-        {
-            get { return this; }
-        }
-        ICollection IDictionary.Values
-        {
-            get { return dictionary.Values; }
-        }
-        ICollection IDictionary.Keys
-        {
-            get { return dictionary.Keys; }
-        }
-        ICollection<TKey> IDictionary<TKey, TValue>.Keys
-        {
-            get { return dictionary.Keys; }
-        }
-
-        ICollection<TValue> IDictionary<TKey, TValue>.Values
-        {
-            get { return dictionary.Values; }
-        }
-
-        IEnumerable<TKey> IReadOnlyDictionary<TKey, TValue>.Keys
-        {
-            get { return dictionary.Keys; }
-        }
-        IEnumerable<TValue> IReadOnlyDictionary<TKey, TValue>.Values
-        {
-            get { return dictionary.Values; }
-        }
-
-        /// <summary>
         ///     Occurs when an item is added, removed, replaced, or the entire <see cref="ScriptableDictionary{TKey, TValue}" /> is
         ///     refreshed.
         /// </summary>
-        public event CollectionChangedEventHandler<KeyValuePair<TKey, TValue>>? OnCollectionChanged;
+        public event CollectionChangedEventHandler<KeyValuePair<TKey, TValue?>>? OnCollectionChanged;
 
         /// <summary>
         ///     Checks if the dictionary is a valid dictionary by checking the keys and values.
@@ -418,83 +427,13 @@ namespace Hertzole.ScriptableValues
             return true;
         }
 
-        /// <summary>
-        ///     Adds the specified key and value to the <see cref="ScriptableDictionary{TKey, TValue}" />.
-        /// </summary>
-        /// <param name="key">The key of the element to add.</param>
-        /// <param name="value">The value of the element to add. The value can be <c>null</c> for reference types.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="key" /> is <c>null</c>.</exception>
-        /// <exception cref="ArgumentException">
-        ///     An element with the same key already exists in the
-        ///     <see cref="ScriptableDictionary{TKey,TValue}" />
-        /// </exception>
-        /// <exception cref="System.Data.ReadOnlyException">If the object is read-only and the application is playing.</exception>
-        public void Add(TKey key, TValue value)
-        {
-            AddInternal(key, value);
-        }
-
-        /// <summary>
-        ///     Adds the specified key and value to the <see cref="ScriptableDictionary{TKey, TValue}" />.
-        /// </summary>
-        /// <param name="key">The key of the element to add.</param>
-        /// <param name="value">The value of the element to add.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="key" /> is <c>null</c>.</exception>
-        /// <exception cref="ArgumentException">
-        ///     An element with the same key already exists in the
-        ///     <see cref="ScriptableDictionary{TKey,TValue}" />
-        /// </exception>
-        /// <exception cref="ArgumentException">
-        ///     <paramref name="key" /> does not match <typeparamref name="TKey" /> or
-        ///     <paramref name="value" /> does not match <typeparamref name="TValue" />
-        /// </exception>
-        /// <exception cref="System.Data.ReadOnlyException">If the object is read-only and the application is playing.</exception>
-        void IDictionary.Add(object key, object? value)
-        {
-            Guard.ThrowIfNullAndNullsAreIllegal<TKey>(key, nameof(key));
-            Guard.ThrowIfNullAndNullsAreIllegal<TValue>(value, nameof(value));
-
-            try
-            {
-                TKey tempKey = (TKey) key;
-
-                try
-                {
-                    AddInternal(tempKey, (TValue) value!);
-                }
-                catch (InvalidCastException)
-                {
-                    ThrowHelper.ThrowWrongExpectedValueType<TValue>(value);
-                }
-            }
-            catch (InvalidCastException)
-            {
-                ThrowHelper.ThrowWrongExpectedValueType<TKey>(key);
-            }
-        }
-
-        /// <summary>
-        ///     Adds a key/value pair to the <see cref="ScriptableDictionary{TKey, TValue}" />.
-        /// </summary>
-        /// <param name="keyValuePair">The key/value pair to add.</param>
-        /// <exception cref="ArgumentNullException">The key of <paramref name="keyValuePair" /> is <c>null</c>.</exception>
-        /// <exception cref="ArgumentException">
-        ///     An element with the same key already exists in the
-        ///     <see cref="ScriptableDictionary{TKey,TValue}" />
-        /// </exception>
-        /// <exception cref="System.Data.ReadOnlyException">If the object is read-only and the application is playing.</exception>
-        void ICollection<KeyValuePair<TKey, TValue>>.Add(KeyValuePair<TKey, TValue> keyValuePair)
-        {
-            AddInternal(keyValuePair.Key, keyValuePair.Value);
-        }
-
         /// <exception cref="ArgumentNullException"><paramref name="key" /> is <c>null</c>.</exception>
         /// <exception cref="System.Data.ReadOnlyException">If the object is read-only and the application is playing.</exception>
         /// <exception cref="ArgumentException">
         ///     An element with the same key already exists in the
         ///     <see cref="ScriptableDictionary{TKey,TValue}" />
         /// </exception>
-        private void AddInternal(TKey key, TValue value)
+        private void AddInternal(TKey key, TValue? value)
         {
             Guard.IsNotReadOnly(this, name);
 
@@ -508,48 +447,9 @@ namespace Hertzole.ScriptableValues
             Assert.AreEqual(dictionary.Keys.Count, keys.Count);
             Assert.AreEqual(dictionary.Values.Count, values.Count);
 
-            InvokeCollectionChanged(CollectionChangedArgs<KeyValuePair<TKey, TValue>>.Add(new KeyValuePair<TKey, TValue>(key, value), -1));
+            InvokeCollectionChanged(CollectionChangedArgs<KeyValuePair<TKey, TValue?>>.Add(new KeyValuePair<TKey, TValue?>(key, value), -1));
 
             AddStackTrace(1);
-        }
-
-        /// <inheritdoc cref="ScriptableDictionary.Clear" />
-        public sealed override void Clear()
-        {
-            Guard.IsNotReadOnly(this, name);
-
-            if (Count == 0)
-            {
-                return;
-            }
-
-            using (CollectionScope<KeyValuePair<TKey, TValue>> scope = new CollectionScope<KeyValuePair<TKey, TValue>>(dictionary))
-            {
-                dictionary.Clear();
-
-                keys.Clear();
-                values.Clear();
-
-                Count = 0;
-
-                InvokeCollectionChanged(CollectionChangedArgs<KeyValuePair<TKey, TValue>>.Clear(scope.Span, -1, -1));
-
-                AddStackTrace();
-            }
-        }
-
-        /// <summary>
-        ///     Determines whether the <see cref="ScriptableDictionary{TKey,TValue}" /> contains the specified key.
-        /// </summary>
-        /// <param name="key">The key to locate in the <see cref="ScriptableDictionary{TKey,TValue}" />.</param>
-        /// <returns>
-        ///     <c>true</c> if the <see cref="ScriptableDictionary{TKey,TValue}" /> contains an element with the specified
-        ///     key; otherwise, <c>false</c>.
-        /// </returns>
-        /// <exception cref="ArgumentNullException"><paramref name="key" /> is <c>null</c>.</exception>
-        public bool ContainsKey(TKey key)
-        {
-            return dictionary.ContainsKey(key);
         }
 
         /// <summary>
@@ -566,58 +466,6 @@ namespace Hertzole.ScriptableValues
         public bool ContainsValue(TValue value)
         {
             return dictionary.ContainsValue(value);
-        }
-
-        /// <summary>
-        ///     Determines whether the <see cref="ScriptableDictionary{TKey,TValue}" /> contains an element with the specified key.
-        /// </summary>
-        /// <param name="key">The key to locate in the <see cref="ScriptableDictionary{TKey,TValue}" />.</param>
-        /// <returns>
-        ///     <c>true</c> if the key type is the same as <typeparamref name="TKey" /> and the
-        ///     <see cref="ScriptableDictionary{TKey,TValue}" /> contains the key; otherwise, <c>false</c>.
-        /// </returns>
-        /// <exception cref="ArgumentNullException"><paramref name="key" /> is <c>null</c>.</exception>
-        bool IDictionary.Contains(object key)
-        {
-            return EqualityHelper.IsSameType(key, out TKey? newKey) && ContainsKey(newKey);
-        }
-
-        /// <summary>
-        ///     Determines whether the <see cref="ScriptableDictionary{TKey,TValue}" /> contains a specific key and value.
-        /// </summary>
-        /// <param name="item">
-        ///     The <see cref="KeyValuePair{TKey,TValue}" /> structure to locate in the
-        ///     <see cref="ScriptableDictionary{TKey,TValue}" />
-        /// </param>
-        /// <returns><c>true</c> if the key and value both exist in the dictionary; otherwise, <c>false</c>.</returns>
-        bool ICollection<KeyValuePair<TKey, TValue>>.Contains(KeyValuePair<TKey, TValue> item)
-        {
-            return dictionary.ContainsKey(item.Key) && dictionary.ContainsValue(item.Value);
-        }
-
-        /// <summary>
-        ///     Copies the elements of the <see cref="ScriptableDictionary{TKey,TValue}" /> to an <see cref="Array" />, starting at
-        ///     the specified array index.
-        /// </summary>
-        /// <param name="array">The destination array.</param>
-        /// <param name="index">The index at which copying beings.</param>
-        void ICollection.CopyTo(Array array, int index)
-        {
-            Guard.IsNotNull(array, nameof(array));
-
-            ((ICollection) dictionary).CopyTo(array, index);
-        }
-
-        /// <summary>
-        ///     Copies the elements of the dictionary to an <see cref="Array" />, starting at a particular array index.
-        /// </summary>
-        /// <param name="array">The destination array.</param>
-        /// <param name="arrayIndex">The index at which copying beings.</param>
-        void ICollection<KeyValuePair<TKey, TValue>>.CopyTo(KeyValuePair<TKey, TValue>[] array, int arrayIndex)
-        {
-            Guard.IsNotNull(array, nameof(array));
-
-            ((ICollection<KeyValuePair<TKey, TValue>>) dictionary).CopyTo(array, arrayIndex);
         }
 
         /// <inheritdoc />
@@ -644,51 +492,9 @@ namespace Hertzole.ScriptableValues
         ///     A <see cref="Dictionary{TKey, TValue}.Enumerator" /> structure for the
         ///     <see cref="ScriptableDictionary{TKey,TValue}" />.
         /// </returns>
-        public Dictionary<TKey, TValue>.Enumerator GetEnumerator()
+        public Dictionary<TKey, TValue?>.Enumerator GetEnumerator()
         {
             return dictionary.GetEnumerator();
-        }
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the dictionary.
-        /// </summary>
-        /// <returns>A <see cref="Dictionary{TKey, TValue}.Enumerator" /> for the dictionary.</returns>
-        IDictionaryEnumerator IDictionary.GetEnumerator()
-        {
-            return ((IDictionary) dictionary).GetEnumerator();
-        }
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the dictionary.
-        /// </summary>
-        /// <returns>A <see cref="Dictionary{TKey, TValue}.Enumerator" /> for the dictionary.</returns>
-        IEnumerator<KeyValuePair<TKey, TValue>> IEnumerable<KeyValuePair<TKey, TValue>>.GetEnumerator()
-        {
-            return ((IEnumerable<KeyValuePair<TKey, TValue>>) dictionary).GetEnumerator();
-        }
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the dictionary.
-        /// </summary>
-        /// <returns>A <see cref="Dictionary{TKey, TValue}.Enumerator" /> for the dictionary.</returns>
-        IEnumerator IEnumerable.GetEnumerator()
-        {
-            return ((IEnumerable) dictionary).GetEnumerator();
-        }
-
-        /// <summary>
-        ///     Removes the value with the specified key from the <see cref="ScriptableDictionary{TKey,TValue}" />.
-        /// </summary>
-        /// <param name="key">The key of the element to remove.</param>
-        /// <returns>
-        ///     <c>true</c> if the element is successfully found and removed; otherwise, <c>false</c>.
-        ///     This method returns <c>false</c> if the key is not found in the <see cref="ScriptableDictionary{TKey,TValue}" />.
-        /// </returns>
-        /// <exception cref="ArgumentNullException"><paramref name="key" /> is <c>null</c>.</exception>
-        /// <exception cref="System.Data.ReadOnlyException">If the object is read-only and the application is playing.</exception>
-        public bool Remove(TKey key)
-        {
-            return RemoveInternal(key, out _);
         }
 
         /// <summary>
@@ -704,43 +510,14 @@ namespace Hertzole.ScriptableValues
         /// <returns><c>true</c> if the element is successfully found and removed; otherwise, <c>false</c>.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="key" /> is <c>null</c>.</exception>
         /// <exception cref="System.Data.ReadOnlyException">If the object is read-only and the application is playing.</exception>
-        public bool Remove(TKey key, out TValue value)
+        public bool Remove(TKey key, out TValue? value)
         {
             return RemoveInternal(key, out value);
         }
 
-        /// <summary>
-        ///     Removes the value with the specified key from the dictionary.
-        /// </summary>
-        /// <param name="key">The key of the element to remove.</param>
-        /// <exception cref="System.Data.ReadOnlyException">If the object is read-only and the application is playing.</exception>
-        void IDictionary.Remove(object key)
-        {
-            if (EqualityHelper.IsSameType(key, out TKey? newKey))
-            {
-                RemoveInternal(newKey, out _);
-            }
-        }
-
-        /// <summary>
-        ///     Removes a key/value pair from the dictionary.
-        /// </summary>
-        /// <param name="item">The key/value pair to remove.</param>
-        /// <returns><c>true</c> if the key/value pair was found and removed; otherwise, <c>false</c>.</returns>
-        /// <exception cref="System.Data.ReadOnlyException">If the object is read-only and the application is playing.</exception>
-        bool ICollection<KeyValuePair<TKey, TValue>>.Remove(KeyValuePair<TKey, TValue> item)
-        {
-            if (dictionary.TryGetValue(item.Key, out TValue value) && EqualityHelper.Equals(item.Value, value))
-            {
-                return RemoveInternal(item.Key, out _);
-            }
-
-            return false;
-        }
-
         /// <exception cref="ArgumentNullException"><c>key</c> is <c>null</c>.</exception>
         /// <exception cref="System.Data.ReadOnlyException">If the object is read-only and the application is playing.</exception>
-        private bool RemoveInternal(TKey key, out TValue value)
+        private bool RemoveInternal(TKey key, out TValue? value)
         {
             Guard.IsNotReadOnly(this, name);
 
@@ -755,7 +532,7 @@ namespace Hertzole.ScriptableValues
                 Assert.AreEqual(dictionary.Keys.Count, keys.Count);
                 Assert.AreEqual(dictionary.Values.Count, values.Count);
 
-                InvokeCollectionChanged(CollectionChangedArgs<KeyValuePair<TKey, TValue>>.Remove(new KeyValuePair<TKey, TValue>(key, value), -1));
+                InvokeCollectionChanged(CollectionChangedArgs<KeyValuePair<TKey, TValue?>>.Remove(new KeyValuePair<TKey, TValue?>(key, value), -1));
 
                 AddStackTrace(1);
             }
@@ -769,7 +546,7 @@ namespace Hertzole.ScriptableValues
         /// <param name="key">The key of the element to set.</param>
         /// <param name="value">The new value to set.</param>
         /// <exception cref="System.Data.ReadOnlyException">If the object is read-only and the application is playing.</exception>
-        private void SetValue(TKey key, TValue value)
+        private void SetValue(TKey key, TValue? value)
         {
             Guard.IsNotReadOnly(this, name);
 
@@ -795,10 +572,10 @@ namespace Hertzole.ScriptableValues
                 // Update the value in the dictionary.
                 dictionary[key] = value;
 
-                KeyValuePair<TKey, TValue> oldItem = new KeyValuePair<TKey, TValue>(key, oldValue);
-                KeyValuePair<TKey, TValue> newItem = new KeyValuePair<TKey, TValue>(key, value);
+                KeyValuePair<TKey, TValue?> oldItem = new KeyValuePair<TKey, TValue?>(key, oldValue);
+                KeyValuePair<TKey, TValue?> newItem = new KeyValuePair<TKey, TValue?>(key, value);
 
-                InvokeCollectionChanged(CollectionChangedArgs<KeyValuePair<TKey, TValue>>.Replace(oldItem, newItem, -1));
+                InvokeCollectionChanged(CollectionChangedArgs<KeyValuePair<TKey, TValue?>>.Replace(oldItem, newItem, -1));
 
                 AddStackTrace();
             }
@@ -844,7 +621,7 @@ namespace Hertzole.ScriptableValues
             return TryAddInternal(key, value);
         }
 
-        private bool TryAddInternal(TKey key, TValue value)
+        private bool TryAddInternal(TKey key, TValue? value)
         {
             Assert.IsFalse(isReadOnly, "Trying to add to a read-only dictionary.");
 
@@ -861,7 +638,7 @@ namespace Hertzole.ScriptableValues
                 Assert.AreEqual(dictionary.Keys.Count, keys.Count);
                 Assert.AreEqual(dictionary.Values.Count, values.Count);
 
-                InvokeCollectionChanged(CollectionChangedArgs<KeyValuePair<TKey, TValue>>.Add(new KeyValuePair<TKey, TValue>(key, value), -1));
+                InvokeCollectionChanged(CollectionChangedArgs<KeyValuePair<TKey, TValue?>>.Add(new KeyValuePair<TKey, TValue?>(key, value), -1));
 
                 AddStackTrace(1);
             }
@@ -906,11 +683,11 @@ namespace Hertzole.ScriptableValues
         /// </param>
         /// <returns><c>true</c> if a value matching the predicate was found; otherwise, <c>false</c>.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="predicate" /> is <c>null</c>.</exception>
-        public bool TryFindValue(Predicate<TValue> predicate, out TValue? value)
+        public bool TryFindValue(Predicate<TValue?> predicate, out TValue? value)
         {
             Guard.IsNotNull(predicate, nameof(predicate));
 
-            foreach (TValue dictionaryValue in dictionary.Values)
+            foreach (TValue? dictionaryValue in dictionary.Values)
             {
                 if (predicate(dictionaryValue))
                 {
@@ -923,62 +700,13 @@ namespace Hertzole.ScriptableValues
             return false;
         }
 
-        /// <summary>
-        ///     Gets the value associated with the specified key.
-        /// </summary>
-        /// <param name="key">The key of the value to get.</param>
-        /// <param name="value">
-        ///     When this method returns, contains the value associated with the specified key, if the key is
-        ///     found; otherwise, the default value for the type of the <paramref name="value" /> parameter. This parameter is
-        ///     passed uninitialized.
-        /// </param>
-        /// <returns>
-        ///     <c>true</c> if the <see cref="ScriptableDictionary{TKey,TValue}" /> contains an element with the specified
-        ///     key; otherwise, <c>false</c>.
-        /// </returns>
-        /// <exception cref="ArgumentNullException"><paramref name="key" /> is <c>null</c>.</exception>
-        public bool TryGetValue(TKey key, out TValue value)
-        {
-            return dictionary.TryGetValue(key, out value);
-        }
-
-        private void InvokeCollectionChanged(CollectionChangedArgs<KeyValuePair<TKey, TValue>> args)
+        private void InvokeCollectionChanged(CollectionChangedArgs<KeyValuePair<TKey, TValue?>> args)
         {
             OnCollectionChanged?.Invoke(args);
             if (!IsCollectionChangedNull())
             {
                 InvokeCollectionChangedBase(args.ToNotifyCollectionChangedEventArgs());
             }
-        }
-
-        void ISerializationCallbackReceiver.OnBeforeSerialize()
-        {
-            // Does nothing.
-        }
-
-        /// <summary>
-        ///     Called after Unity has deserialized this type.
-        /// </summary>
-        void ISerializationCallbackReceiver.OnAfterDeserialize()
-        {
-#if DEBUG
-            // If the dictionary is invalid, stop here.
-            if (!IsValid())
-            {
-                return;
-            }
-#endif
-
-            // Update the dictionary with the serialized keys and values.
-            dictionary.Clear();
-            dictionary.EnsureCapacity(keys.Count);
-
-            for (int i = 0; i < keys.Count; i++)
-            {
-                dictionary.Add(keys[i], values[i]);
-            }
-
-            Count = dictionary.Count;
         }
 
         /// <inheritdoc />
@@ -1045,6 +773,287 @@ namespace Hertzole.ScriptableValues
             WarnIfLeftOverSubscribers();
 
             dictionary.TrimExcess();
+        }
+
+        /// <summary>
+        ///     Adds the specified key and value to the <see cref="ScriptableDictionary{TKey, TValue}" />.
+        /// </summary>
+        /// <param name="key">The key of the element to add.</param>
+        /// <param name="value">The value of the element to add.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="key" /> is <c>null</c>.</exception>
+        /// <exception cref="ArgumentException">
+        ///     An element with the same key already exists in the
+        ///     <see cref="ScriptableDictionary{TKey,TValue}" />
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     <paramref name="key" /> does not match <typeparamref name="TKey" /> or
+        ///     <paramref name="value" /> does not match <typeparamref name="TValue" />
+        /// </exception>
+        /// <exception cref="System.Data.ReadOnlyException">If the object is read-only and the application is playing.</exception>
+        void IDictionary.Add(object key, object? value)
+        {
+            Guard.ThrowIfNullAndNullsAreIllegal<TKey>(key, nameof(key));
+            Guard.ThrowIfNullAndNullsAreIllegal<TValue>(value, nameof(value));
+
+            try
+            {
+                TKey tempKey = (TKey) key;
+
+                try
+                {
+                    AddInternal(tempKey, (TValue) value!);
+                }
+                catch (InvalidCastException)
+                {
+                    ThrowHelper.ThrowWrongExpectedValueType<TValue>(value);
+                }
+            }
+            catch (InvalidCastException)
+            {
+                ThrowHelper.ThrowWrongExpectedValueType<TKey>(key);
+            }
+        }
+
+        /// <summary>
+        ///     Determines whether the <see cref="ScriptableDictionary{TKey,TValue}" /> contains an element with the specified key.
+        /// </summary>
+        /// <param name="key">The key to locate in the <see cref="ScriptableDictionary{TKey,TValue}" />.</param>
+        /// <returns>
+        ///     <c>true</c> if the key type is the same as <typeparamref name="TKey" /> and the
+        ///     <see cref="ScriptableDictionary{TKey,TValue}" /> contains the key; otherwise, <c>false</c>.
+        /// </returns>
+        /// <exception cref="ArgumentNullException"><paramref name="key" /> is <c>null</c>.</exception>
+        bool IDictionary.Contains(object key)
+        {
+            return EqualityHelper.IsSameType(key, out TKey? newKey) && ContainsKey(newKey);
+        }
+
+        /// <summary>
+        ///     Copies the elements of the <see cref="ScriptableDictionary{TKey,TValue}" /> to an <see cref="Array" />, starting at
+        ///     the specified array index.
+        /// </summary>
+        /// <param name="array">The destination array.</param>
+        /// <param name="index">The index at which copying beings.</param>
+        void ICollection.CopyTo(Array array, int index)
+        {
+            Guard.IsNotNull(array, nameof(array));
+
+            ((ICollection) dictionary).CopyTo(array, index);
+        }
+
+        /// <summary>
+        ///     Returns an enumerator that iterates through the dictionary.
+        /// </summary>
+        /// <returns>A <see cref="Dictionary{TKey, TValue}.Enumerator" /> for the dictionary.</returns>
+        IDictionaryEnumerator IDictionary.GetEnumerator()
+        {
+            return ((IDictionary) dictionary).GetEnumerator();
+        }
+
+        /// <summary>
+        ///     Removes the value with the specified key from the dictionary.
+        /// </summary>
+        /// <param name="key">The key of the element to remove.</param>
+        /// <exception cref="System.Data.ReadOnlyException">If the object is read-only and the application is playing.</exception>
+        void IDictionary.Remove(object key)
+        {
+            if (EqualityHelper.IsSameType(key, out TKey? newKey))
+            {
+                RemoveInternal(newKey, out _);
+            }
+        }
+
+        /// <summary>
+        ///     Adds the specified key and value to the <see cref="ScriptableDictionary{TKey, TValue}" />.
+        /// </summary>
+        /// <param name="key">The key of the element to add.</param>
+        /// <param name="value">The value of the element to add. The value can be <c>null</c> for reference types.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="key" /> is <c>null</c>.</exception>
+        /// <exception cref="ArgumentException">
+        ///     An element with the same key already exists in the
+        ///     <see cref="ScriptableDictionary{TKey,TValue}" />
+        /// </exception>
+        /// <exception cref="System.Data.ReadOnlyException">If the object is read-only and the application is playing.</exception>
+        public void Add(TKey key, TValue? value)
+        {
+            AddInternal(key, value);
+        }
+
+        /// <summary>
+        ///     Adds a key/value pair to the <see cref="ScriptableDictionary{TKey, TValue}" />.
+        /// </summary>
+        /// <param name="keyValuePair">The key/value pair to add.</param>
+        /// <exception cref="ArgumentNullException">The key of <paramref name="keyValuePair" /> is <c>null</c>.</exception>
+        /// <exception cref="ArgumentException">
+        ///     An element with the same key already exists in the
+        ///     <see cref="ScriptableDictionary{TKey,TValue}" />
+        /// </exception>
+        /// <exception cref="System.Data.ReadOnlyException">If the object is read-only and the application is playing.</exception>
+        void ICollection<KeyValuePair<TKey, TValue?>>.Add(KeyValuePair<TKey, TValue?> keyValuePair)
+        {
+            AddInternal(keyValuePair.Key, keyValuePair.Value);
+        }
+
+        /// <inheritdoc cref="ScriptableDictionary.Clear" />
+        public sealed override void Clear()
+        {
+            Guard.IsNotReadOnly(this, name);
+
+            if (Count == 0)
+            {
+                return;
+            }
+
+            using (CollectionScope<KeyValuePair<TKey, TValue?>> scope = new CollectionScope<KeyValuePair<TKey, TValue?>>(dictionary))
+            {
+                dictionary.Clear();
+
+                keys.Clear();
+                values.Clear();
+
+                Count = 0;
+
+                InvokeCollectionChanged(CollectionChangedArgs<KeyValuePair<TKey, TValue?>>.Clear(scope.Span, -1, -1));
+
+                AddStackTrace();
+            }
+        }
+
+        /// <summary>
+        ///     Determines whether the <see cref="ScriptableDictionary{TKey,TValue}" /> contains the specified key.
+        /// </summary>
+        /// <param name="key">The key to locate in the <see cref="ScriptableDictionary{TKey,TValue}" />.</param>
+        /// <returns>
+        ///     <c>true</c> if the <see cref="ScriptableDictionary{TKey,TValue}" /> contains an element with the specified
+        ///     key; otherwise, <c>false</c>.
+        /// </returns>
+        /// <exception cref="ArgumentNullException"><paramref name="key" /> is <c>null</c>.</exception>
+        public bool ContainsKey(TKey key)
+        {
+            return dictionary.ContainsKey(key);
+        }
+
+        /// <summary>
+        ///     Determines whether the <see cref="ScriptableDictionary{TKey,TValue}" /> contains a specific key and value.
+        /// </summary>
+        /// <param name="item">
+        ///     The <see cref="KeyValuePair{TKey,TValue}" /> structure to locate in the
+        ///     <see cref="ScriptableDictionary{TKey,TValue}" />
+        /// </param>
+        /// <returns><c>true</c> if the key and value both exist in the dictionary; otherwise, <c>false</c>.</returns>
+        bool ICollection<KeyValuePair<TKey, TValue?>>.Contains(KeyValuePair<TKey, TValue?> item)
+        {
+            return dictionary.ContainsKey(item.Key) && dictionary.ContainsValue(item.Value);
+        }
+
+        /// <summary>
+        ///     Copies the elements of the dictionary to an <see cref="Array" />, starting at a particular array index.
+        /// </summary>
+        /// <param name="array">The destination array.</param>
+        /// <param name="arrayIndex">The index at which copying beings.</param>
+        void ICollection<KeyValuePair<TKey, TValue?>>.CopyTo(KeyValuePair<TKey, TValue?>[] array, int arrayIndex)
+        {
+            Guard.IsNotNull(array, nameof(array));
+
+            ((ICollection<KeyValuePair<TKey, TValue?>>) dictionary).CopyTo(array, arrayIndex);
+        }
+
+        /// <summary>
+        ///     Returns an enumerator that iterates through the dictionary.
+        /// </summary>
+        /// <returns>A <see cref="Dictionary{TKey, TValue}.Enumerator" /> for the dictionary.</returns>
+        IEnumerator<KeyValuePair<TKey, TValue?>> IEnumerable<KeyValuePair<TKey, TValue?>>.GetEnumerator()
+        {
+            return ((IEnumerable<KeyValuePair<TKey, TValue?>>) dictionary).GetEnumerator();
+        }
+
+        /// <summary>
+        ///     Returns an enumerator that iterates through the dictionary.
+        /// </summary>
+        /// <returns>A <see cref="Dictionary{TKey, TValue}.Enumerator" /> for the dictionary.</returns>
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return ((IEnumerable) dictionary).GetEnumerator();
+        }
+
+        /// <summary>
+        ///     Removes the value with the specified key from the <see cref="ScriptableDictionary{TKey,TValue}" />.
+        /// </summary>
+        /// <param name="key">The key of the element to remove.</param>
+        /// <returns>
+        ///     <c>true</c> if the element is successfully found and removed; otherwise, <c>false</c>.
+        ///     This method returns <c>false</c> if the key is not found in the <see cref="ScriptableDictionary{TKey,TValue}" />.
+        /// </returns>
+        /// <exception cref="ArgumentNullException"><paramref name="key" /> is <c>null</c>.</exception>
+        /// <exception cref="System.Data.ReadOnlyException">If the object is read-only and the application is playing.</exception>
+        public bool Remove(TKey key)
+        {
+            return RemoveInternal(key, out _);
+        }
+
+        /// <summary>
+        ///     Removes a key/value pair from the dictionary.
+        /// </summary>
+        /// <param name="item">The key/value pair to remove.</param>
+        /// <returns><c>true</c> if the key/value pair was found and removed; otherwise, <c>false</c>.</returns>
+        /// <exception cref="System.Data.ReadOnlyException">If the object is read-only and the application is playing.</exception>
+        bool ICollection<KeyValuePair<TKey, TValue?>>.Remove(KeyValuePair<TKey, TValue?> item)
+        {
+            if (dictionary.TryGetValue(item.Key, out TValue? value) && EqualityHelper.Equals(item.Value, value))
+            {
+                return RemoveInternal(item.Key, out _);
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        ///     Gets the value associated with the specified key.
+        /// </summary>
+        /// <param name="key">The key of the value to get.</param>
+        /// <param name="value">
+        ///     When this method returns, contains the value associated with the specified key, if the key is
+        ///     found; otherwise, the default value for the type of the <paramref name="value" /> parameter. This parameter is
+        ///     passed uninitialized.
+        /// </param>
+        /// <returns>
+        ///     <c>true</c> if the <see cref="ScriptableDictionary{TKey,TValue}" /> contains an element with the specified
+        ///     key; otherwise, <c>false</c>.
+        /// </returns>
+        /// <exception cref="ArgumentNullException"><paramref name="key" /> is <c>null</c>.</exception>
+        public bool TryGetValue(TKey key, out TValue? value)
+        {
+            return dictionary.TryGetValue(key, out value);
+        }
+
+        void ISerializationCallbackReceiver.OnBeforeSerialize()
+        {
+            // Does nothing.
+        }
+
+        /// <summary>
+        ///     Called after Unity has deserialized this type.
+        /// </summary>
+        void ISerializationCallbackReceiver.OnAfterDeserialize()
+        {
+#if DEBUG
+            // If the dictionary is invalid, stop here.
+            if (!IsValid())
+            {
+                return;
+            }
+#endif
+
+            // Update the dictionary with the serialized keys and values.
+            dictionary.Clear();
+            dictionary.EnsureCapacity(keys.Count);
+
+            for (int i = 0; i < keys.Count; i++)
+            {
+                dictionary.Add(keys[i], values[i]);
+            }
+
+            Count = dictionary.Count;
         }
 
         #region Obsolete

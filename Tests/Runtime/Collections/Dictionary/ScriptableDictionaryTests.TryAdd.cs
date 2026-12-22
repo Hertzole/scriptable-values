@@ -65,7 +65,8 @@ namespace Hertzole.ScriptableValues.Tests
             NotifyCollectionChangedEventArgs args = tracker.NotifyCollectionChangedArgs;
             Assert.IsTrue(tracker.HasBeenInvoked());
 
-            Assert.AreEqual(1, args.NewItems.Count);
+            Assert.IsNotNull(args.NewItems);
+            Assert.AreEqual(1, args.NewItems!.Count);
             Assert.AreEqual(new KeyValuePair<int, int>(key, value), args.NewItems[0]);
             Assert.AreEqual(-1, args.NewStartingIndex);
 

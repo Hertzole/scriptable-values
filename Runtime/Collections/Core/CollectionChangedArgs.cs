@@ -293,10 +293,10 @@ namespace Hertzole.ScriptableValues
             unchecked
             {
                 int hashCode = (int) Action;
-                hashCode = (hashCode * 397) ^ NewIndex;
-                hashCode = (hashCode * 397) ^ OldIndex;
-                hashCode = (hashCode * 397) ^ OldItems.GetHashCode();
-                hashCode = (hashCode * 397) ^ NewItems.GetHashCode();
+                hashCode = hashCode * 397 ^ NewIndex;
+                hashCode = hashCode * 397 ^ OldIndex;
+                hashCode = hashCode * 397 ^ OldItems.GetHashCode();
+                hashCode = hashCode * 397 ^ NewItems.GetHashCode();
                 return hashCode;
             }
         }

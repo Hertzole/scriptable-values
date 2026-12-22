@@ -72,7 +72,7 @@ namespace Hertzole.ScriptableValues.Tests
             Assert.IsTrue(tracker.HasBeenInvoked());
 
             Assert.IsNotNull(args.NewItems);
-            Assert.AreEqual(1, args.NewItems.Count);
+            Assert.AreEqual(1, args.NewItems!.Count);
             Assert.AreEqual(value, args.NewItems[0]);
             Assert.AreEqual(index, args.NewStartingIndex);
 
@@ -176,7 +176,7 @@ namespace Hertzole.ScriptableValues.Tests
             Assert.IsTrue(tracker.HasBeenInvoked());
 
             Assert.IsNotNull(args.NewItems);
-            Assert.AreEqual(1, args.NewItems.Count);
+            Assert.AreEqual(1, args.NewItems!.Count);
             Assert.AreEqual(value, args.NewItems[0]);
             Assert.AreEqual(index, args.NewStartingIndex);
 
