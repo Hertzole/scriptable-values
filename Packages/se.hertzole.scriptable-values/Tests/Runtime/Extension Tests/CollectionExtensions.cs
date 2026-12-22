@@ -2,6 +2,9 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
+#if !NET6_0_OR_GREATER
+using System.Linq;
+#endif
 
 namespace Hertzole.ScriptableValues.Tests
 {
