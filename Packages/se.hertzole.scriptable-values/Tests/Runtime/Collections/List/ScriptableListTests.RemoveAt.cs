@@ -61,7 +61,8 @@ namespace Hertzole.ScriptableValues.Tests
             // Assert
             NotifyCollectionChangedEventArgs args = tracker.NotifyCollectionChangedArgs;
             Assert.IsTrue(tracker.HasBeenInvoked(), "The event has not been invoked.");
-            Assert.AreEqual(1, args.OldItems.Count, "The old items length is not correct.");
+            Assert.IsNotNull(args.OldItems);
+            Assert.AreEqual(1, args.OldItems!.Count, "The old items length is not correct.");
             Assert.AreEqual(3, args.OldItems[0], "The old item is not correct.");
             Assert.AreEqual(2, args.OldStartingIndex, "The old index is not correct.");
             Assert.AreEqual(NotifyCollectionChangedAction.Remove, args.Action, "The action is not correct.");

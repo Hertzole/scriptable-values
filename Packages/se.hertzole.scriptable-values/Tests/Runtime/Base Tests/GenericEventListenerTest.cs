@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine.TestTools;
 using Assert = UnityEngine.Assertions.Assert;
 
@@ -9,6 +10,7 @@ namespace Hertzole.ScriptableValues.Tests
     public abstract class GenericEventListenerTest<TListener, TEvent, TValue> : BaseRuntimeTest
         where TListener : ScriptableEventListener<TValue> where TEvent : ScriptableEvent<TValue>
     {
+        [NoAutoStaticsCleanup]
         private static TValue[] values;
 
         public static TValue[] StaticsValue

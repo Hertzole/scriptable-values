@@ -2,12 +2,14 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using Unity.Properties;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Hertzole.ScriptableValues.Tests
 {
     partial class BaseTest
     {
+        [NoAutoStaticsCleanup]
         private static readonly GetPropertiesVisitor propertiesVisitor = new GetPropertiesVisitor();
 
         protected void AssertHasProperty<T>(string propertyName) where T : ScriptableObject

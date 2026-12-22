@@ -14,7 +14,7 @@ namespace Hertzole.ScriptableValues
             {
                 long hash = 17;
                 hash = hash * 23 + base.GetViewHashCode();
-                hash = hash * 23 + EqualityComparer<T?>.Default.GetHashCode(PreviousArgs);
+                hash = hash * 23 + (PreviousArgs == null ? 0 : EqualityComparer<T?>.Default.GetHashCode(PreviousArgs));
                 return hash;
             }
         }

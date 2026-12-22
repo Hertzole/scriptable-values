@@ -72,8 +72,11 @@ namespace Hertzole.ScriptableValues.Tests
             NotifyCollectionChangedEventArgs args = tracker.NotifyCollectionChangedArgs;
             Assert.IsTrue(tracker.HasBeenInvoked(), "The event has not been invoked.");
             Assert.AreEqual(NotifyCollectionChangedAction.Replace, args.Action, "The action is not correct.");
-            Assert.AreEqual(3, args.NewItems.Count, "The new items length is not correct.");
-            Assert.AreEqual(3, args.OldItems.Count, "The old items length is not correct.");
+            
+            Assert.IsNotNull(args.NewItems);
+            Assert.AreEqual(3, args.NewItems!.Count, "The new items length is not correct.");
+            Assert.IsNotNull(args.OldItems);
+            Assert.AreEqual(3, args.OldItems!.Count, "The old items length is not correct.");
 
             int[] expected = { 3, 2, 1 };
             for (int i = 0; i < expected.Length; i++)
@@ -204,8 +207,10 @@ namespace Hertzole.ScriptableValues.Tests
             NotifyCollectionChangedEventArgs args = tracker.NotifyCollectionChangedArgs;
             Assert.IsTrue(tracker.HasBeenInvoked(), "The event has not been invoked.");
             Assert.AreEqual(NotifyCollectionChangedAction.Replace, args.Action, "The action is not correct.");
-            Assert.AreEqual(3, args.NewItems.Count, "The new items length is not correct.");
-            Assert.AreEqual(3, args.OldItems.Count, "The old items length is not correct.");
+            Assert.IsNotNull(args.NewItems);
+            Assert.AreEqual(3, args.NewItems!.Count, "The new items length is not correct.");
+            Assert.IsNotNull(args.OldItems);
+            Assert.AreEqual(3, args.OldItems!.Count, "The old items length is not correct.");
 
             int[] expected = { 1, 4, 3, 2, 5 };
             for (int i = 0; i < expected.Length; i++)

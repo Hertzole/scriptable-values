@@ -4,10 +4,46 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Hertzole.ScriptableValues.Helpers;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine.Pool;
 
 namespace Hertzole.ScriptableValues
 {
+    internal static partial class CollectionEnumeratorPool
+    {
+        [NoAutoStaticsCleanup]
+        internal static readonly Dictionary<Type, ObjectPool<object>> enumeratorPool = new Dictionary<Type, ObjectPool<object>>();
+
+#if UNITY_6000_5_OR_NEWER
+        [OnCodeDeinitializing]
+#endif
+        private static void OnCodeDeinitializing()
+        {
+            foreach (ObjectPool<object> pool in enumeratorPool.Values)
+            {
+                pool.Dispose();
+            }
+
+            enumeratorPool.Clear();
+        }
+
+        public static CollectionEnumerator<T> Get<T>()
+        {
+            if (!enumeratorPool.TryGetValue(typeof(T), out ObjectPool<object>? pool))
+            {
+                pool = new ObjectPool<object>(static () => new CollectionEnumerator<T>());
+                enumeratorPool.Add(typeof(T), pool);
+            }
+
+            return (CollectionEnumerator<T>) pool.Get();
+        }
+
+        public static void Release<T>(CollectionEnumerator<T> enumerator)
+        {
+            enumeratorPool[typeof(T)].Release(enumerator);
+        }
+    }
+
     /// <summary>
     ///     Internal reusable collection enumerator for collections.
     /// </summary>
@@ -15,9 +51,6 @@ namespace Hertzole.ScriptableValues
     internal sealed class CollectionEnumerator<T> : ICollection<T>, IDisposable
     {
         private T[]? currentArray;
-
-        internal static readonly ObjectPool<CollectionEnumerator<T>> enumeratorPool =
-            new ObjectPool<CollectionEnumerator<T>>(static () => new CollectionEnumerator<T>());
 
         public int Count { get; private set; }
         public bool IsReadOnly
@@ -35,7 +68,7 @@ namespace Hertzole.ScriptableValues
         {
             currentArray = null;
             Count = 0;
-            enumeratorPool.Release(this);
+            CollectionEnumeratorPool.Release(this);
         }
 
         public IEnumerator<T> GetEnumerator()

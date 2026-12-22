@@ -1,11 +1,13 @@
 ﻿using System;
 using NUnit.Framework;
+using Unity.Scripting.LifecycleManagement;
 using Assert = UnityEngine.Assertions.Assert;
 
 namespace Hertzole.ScriptableValues.Tests
 {
     public abstract partial class BaseValueReferenceTest<TType, TValue> : BaseRuntimeTest where TType : ScriptableValue<TValue>
     {
+        [NoAutoStaticsCleanup]
         private static TValue[] values;
 
         public static TValue[] StaticsValue

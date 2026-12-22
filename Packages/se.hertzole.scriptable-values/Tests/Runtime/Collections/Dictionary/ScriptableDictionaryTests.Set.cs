@@ -66,7 +66,8 @@ namespace Hertzole.ScriptableValues.Tests
             NotifyCollectionChangedEventArgs args = tracker.NotifyCollectionChangedArgs;
             Assert.IsTrue(tracker.HasBeenInvoked(), "The event has not been invoked.");
 
-            Assert.AreEqual(1, args.NewItems.Count, "The new items count is not correct.");
+            Assert.IsNotNull(args.NewItems);
+            Assert.AreEqual(1, args.NewItems!.Count, "The new items count is not correct.");
             Assert.AreEqual(new KeyValuePair<int, int>(key, value), args.NewItems[0], "The new item is not correct.");
             Assert.AreEqual(-1, args.NewStartingIndex, "The new starting index is not correct.");
 
@@ -141,11 +142,13 @@ namespace Hertzole.ScriptableValues.Tests
             NotifyCollectionChangedEventArgs args = tracker.NotifyCollectionChangedArgs;
             Assert.IsTrue(tracker.HasBeenInvoked(), "The event has not been invoked.");
 
-            Assert.AreEqual(1, args.NewItems.Count, "The new items count is not correct.");
+            Assert.IsNotNull(args.NewItems);
+            Assert.AreEqual(1, args.NewItems!.Count, "The new items count is not correct.");
             Assert.AreEqual(new KeyValuePair<int, int>(key, newValue), args.NewItems[0], "The new item is not correct.");
             Assert.AreEqual(-1, args.NewStartingIndex, "The new starting index is not correct.");
 
-            Assert.AreEqual(1, args.OldItems.Count, "The old items count is not correct.");
+            Assert.IsNotNull(args.OldItems);
+            Assert.AreEqual(1, args.OldItems!.Count, "The old items count is not correct.");
             Assert.AreEqual(new KeyValuePair<int, int>(key, value), args.OldItems[0], "The old item is not correct.");
             Assert.AreEqual(-1, args.OldStartingIndex, "The old starting index is not correct.");
 
@@ -233,11 +236,13 @@ namespace Hertzole.ScriptableValues.Tests
             NotifyCollectionChangedEventArgs args = tracker.NotifyCollectionChangedArgs;
             Assert.IsTrue(tracker.HasBeenInvoked(), "The event has not been invoked.");
 
-            Assert.AreEqual(1, args.NewItems.Count, "The new items count is not correct.");
+            Assert.IsNotNull(args.NewItems);
+            Assert.AreEqual(1, args.NewItems!.Count, "The new items count is not correct.");
             Assert.AreEqual(-1, args.NewStartingIndex, "The new starting index is not correct.");
             Assert.AreEqual(new KeyValuePair<int, int>(key, value), args.NewItems[0]);
 
-            Assert.AreEqual(1, args.OldItems.Count, "The old items count is not correct.");
+            Assert.IsNotNull(args.OldItems);
+            Assert.AreEqual(1, args.OldItems!.Count, "The old items count is not correct.");
             Assert.AreEqual(-1, args.OldStartingIndex, "The old starting index is not correct.");
             Assert.AreEqual(new KeyValuePair<int, int>(key, value), args.OldItems[0]);
 
@@ -339,7 +344,8 @@ namespace Hertzole.ScriptableValues.Tests
             NotifyCollectionChangedEventArgs args = tracker.NotifyCollectionChangedArgs;
             Assert.IsTrue(tracker.HasBeenInvoked(), "The event has not been invoked.");
 
-            Assert.AreEqual(1, args.NewItems.Count, "The new items count is not correct.");
+            Assert.IsNotNull(args.NewItems);
+            Assert.AreEqual(1, args.NewItems!.Count, "The new items count is not correct.");
             Assert.AreEqual(new KeyValuePair<int, int>(key, value), args.NewItems[0], "The new item is not correct.");
             Assert.AreEqual(-1, args.NewStartingIndex, "The new starting index is not correct.");
 
@@ -414,11 +420,13 @@ namespace Hertzole.ScriptableValues.Tests
             NotifyCollectionChangedEventArgs args = tracker.NotifyCollectionChangedArgs;
             Assert.IsTrue(tracker.HasBeenInvoked(), "The event has not been invoked.");
 
-            Assert.AreEqual(1, args.NewItems.Count, "The new items count is not correct.");
+            Assert.IsNotNull(args.NewItems);
+            Assert.AreEqual(1, args.NewItems!.Count, "The new items count is not correct.");
             Assert.AreEqual(new KeyValuePair<int, int>(key, newValue), args.NewItems[0], "The new item is not correct.");
             Assert.AreEqual(-1, args.NewStartingIndex, "The new starting index is not correct.");
 
-            Assert.AreEqual(1, args.OldItems.Count, "The old items count is not correct.");
+            Assert.IsNotNull(args.OldItems);
+            Assert.AreEqual(1, args.OldItems!.Count, "The old items count is not correct.");
             Assert.AreEqual(new KeyValuePair<int, int>(key, value), args.OldItems[0], "The old item is not correct.");
             Assert.AreEqual(-1, args.OldStartingIndex, "The old starting index is not correct.");
 

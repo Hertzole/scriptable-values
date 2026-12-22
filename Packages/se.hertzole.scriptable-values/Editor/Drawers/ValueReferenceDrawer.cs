@@ -2,6 +2,7 @@
 
 using System;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
@@ -10,8 +11,9 @@ using UnityEngine.UIElements;
 namespace Hertzole.ScriptableValues.Editor
 {
     [CustomPropertyDrawer(typeof(ValueReference<>), true)]
-    public sealed class ValueReferenceDrawer : PropertyDrawer
+    public sealed partial class ValueReferenceDrawer : PropertyDrawer
     {
+        [NoAutoStaticsCleanup]
         private static GUIContent? icon;
 
         private SerializedProperty typeProperty = null!;
@@ -27,7 +29,7 @@ namespace Hertzole.ScriptableValues.Editor
 
         private object TargetObject
         {
-            get { return targetObject ??= fieldInfo.GetValue(targetProperty.serializedObject.targetObject); }
+            get { return targetObject ??= fieldInfo.GetValue(targetProperty.serializedObject.targetObject)!; }
         }
 
         private MethodInfo SetPreviousValueMethod
@@ -39,6 +41,14 @@ namespace Hertzole.ScriptableValues.Editor
         {
             get { return TargetObject.GetType().GetMethod(nameof(ValueReference<object>.SetEditorValue), BindingFlags.Instance | BindingFlags.NonPublic)!; }
         }
+
+#if UNITY_6000_5_OR_NEWER
+        [OnCodeDeinitializing]
+        private static void OnCodeDeinitializing()
+        {
+            icon = null;
+        }
+#endif
 
         public override VisualElement CreatePropertyGUI(SerializedProperty property)
         {

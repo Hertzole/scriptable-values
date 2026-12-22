@@ -142,7 +142,7 @@ namespace Hertzole.ScriptableValues
         /// </summary>
         /// <param name="sender">The object that sent the event.</param>
         /// <param name="args">The arguments.</param>
-        private void OnEventInvoked(object sender, TValue args)
+        private void OnEventInvoked(object? sender, TValue args)
         {
             Assert.IsNotNull(targetEvent);
 
@@ -160,7 +160,7 @@ namespace Hertzole.ScriptableValues
         /// <param name="sender">The object that sent the event.</param>
         /// <param name="args">The event arguments.</param>
         /// <returns><c>true</c> if the event should be invoked; otherwise, <c>false</c>.</returns>
-        protected virtual bool OnBeforeEventInvoked(object sender, TValue args)
+        protected virtual bool OnBeforeEventInvoked(object? sender, TValue args)
         {
             return true;
         }
@@ -170,7 +170,7 @@ namespace Hertzole.ScriptableValues
         /// </summary>
         /// <param name="sender">The object that sent the event.</param>
         /// <param name="args">The event arguments.</param>
-        protected virtual void OnAfterEventInvoked(object sender, TValue args) { }
+        protected virtual void OnAfterEventInvoked(object? sender, TValue args) { }
 
         /// <summary>
         ///     Determines if the event should be invoked.

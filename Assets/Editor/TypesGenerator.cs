@@ -5,6 +5,9 @@ using System.Text;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
 
 namespace Hertzole.ScriptableValues.Editor.Internal
 {
@@ -19,6 +22,9 @@ namespace Hertzole.ScriptableValues.Editor.Internal
 		private TextField addressablesPathField;
 		private TextField valueReferencesPathField;
 
+        #if UNITY_6000_5_OR_NEWER
+        [NoAutoStaticsCleanup]
+        #endif
 		private static readonly Type[] typesToGenerate =
 		{
 			typeof(byte),

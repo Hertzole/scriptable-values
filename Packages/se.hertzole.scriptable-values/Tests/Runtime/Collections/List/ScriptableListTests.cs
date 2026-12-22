@@ -549,7 +549,7 @@ namespace Hertzole.ScriptableValues.Tests
 
             return;
 
-            void OnCallback(object sender, NotifyCollectionChangedEventArgs e)
+            void OnCallback(object? sender, NotifyCollectionChangedEventArgs e)
             {
                 context.invokeCount++;
             }
@@ -570,7 +570,7 @@ namespace Hertzole.ScriptableValues.Tests
             Assert.AreEqual(0, context.invokeCount, "The callback was invoked.");
             return;
 
-            void OnCallback(object sender, NotifyCollectionChangedEventArgs e)
+            void OnCallback(object? sender, NotifyCollectionChangedEventArgs e)
             {
                 context.invokeCount++;
             }

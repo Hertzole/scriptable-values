@@ -30,7 +30,7 @@ namespace Hertzole.ScriptableValues.Tests
             // Assert
             IEnumerable<int> range = Enumerable.Range(0, list.Count);
             int index = 0;
-            foreach (int i in range)
+            foreach (int _ in range)
             {
                 Assert.AreEqual(index, list.BinarySearch(beforeList[index]));
                 Assert.AreEqual(index, list.BinarySearch(beforeList[index], Comparer<int>.Default));
@@ -53,7 +53,7 @@ namespace Hertzole.ScriptableValues.Tests
                 // Assert
                 IEnumerable<int> range = Enumerable.Range(0, list.Count);
                 int index = 0;
-                foreach (int i in range)
+                foreach (int _ in range)
                 {
                     Assert.IsTrue(list.BinarySearch(beforeList[index]) >= 0);
                     Assert.IsTrue(list.BinarySearch(beforeList[index], Comparer<int>.Default) >= 0);

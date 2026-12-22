@@ -1,5 +1,6 @@
 ﻿#nullable enable
 
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine.UIElements;
@@ -25,6 +26,7 @@ namespace Hertzole.ScriptableValues.Editor
         private SerializedProperty toValue = null!;
         private SerializedProperty onInvoked = null!;
 
+        [NoAutoStaticsCleanup]
         private static readonly EventCallback<SerializedPropertyChangeEvent, GenericScriptableEventListenerEditor> updateVisibilityCallback =
             static (_, args) => { args.UpdateVisibility(); };
 

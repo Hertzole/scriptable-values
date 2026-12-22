@@ -1,5 +1,6 @@
 ﻿#nullable enable
 
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
@@ -280,8 +281,8 @@ namespace Hertzole.ScriptableValues.Editor
                 keyDynamicField.style.display = DisplayStyle.Flex;
                 valueDynamicField.style.display = DisplayStyle.Flex;
 
-                object key = keysValue[index];
-                object value = valuesValue[index];
+                object key = keysValue[index] ?? throw new ArgumentNullException(nameof(key), "Dictionary key was null.");
+                object value = valuesValue[index] ?? "null";
 
                 keyDynamicField.label = string.Empty;
                 keyDynamicField.value = key;

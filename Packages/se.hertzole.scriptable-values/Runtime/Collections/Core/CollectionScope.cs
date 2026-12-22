@@ -62,7 +62,7 @@ namespace Hertzole.ScriptableValues
         {
             Guard.IsNotNull(array, nameof(array));
 
-            CollectionEnumerator<T> enumerator = CollectionEnumerator<T>.enumeratorPool.Get();
+            CollectionEnumerator<T> enumerator = CollectionEnumeratorPool.Get<T>();
             enumerator.SetArray(array, Length);
             return enumerator;
         }

@@ -3,22 +3,26 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 #if UNITY_6000_4_OR_NEWER
 using EntityId = UnityEngine.EntityId;
+
 #else
 using EntityId = System.Int32;
 #endif
 
 namespace Hertzole.ScriptableValues.Debugging
 {
-    internal static class UserSettings
+    internal static partial class UserSettings
     {
         // Used to keep track of temporary objects, like objects used in testing.
+        [NoAutoStaticsCleanup]
         private static readonly Dictionary<EntityId, bool> temporaryCollectStackTraces = new Dictionary<EntityId, bool>();
 
+        [NoAutoStaticsCleanup]
         private static UserSettingsData? data;
 
         private static readonly string dataPath =
@@ -67,6 +71,15 @@ namespace Hertzole.ScriptableValues.Debugging
                 SaveData();
             }
         }
+
+#if UNITY_6000_5_OR_NEWER
+        [OnCodeDeinitializing]
+        private static void OnCodeDeinitializing()
+        {
+            temporaryCollectStackTraces.Clear();
+            data = null;
+        }
+#endif
 
         public static bool GetCollectStackTraces(Object obj)
         {
@@ -197,7 +210,7 @@ namespace Hertzole.ScriptableValues.Debugging
             {
                 unchecked
                 {
-                    return (collectStackTraces.GetHashCode() * 397) ^ (collectStackTracesData != null ? collectStackTracesData.GetHashCode() : 0);
+                    return collectStackTraces.GetHashCode() * 397 ^ (collectStackTracesData != null ? collectStackTracesData.GetHashCode() : 0);
                 }
             }
 
@@ -235,7 +248,7 @@ namespace Hertzole.ScriptableValues.Debugging
             {
                 unchecked
                 {
-                    return ((key != null ? key.GetHashCode() : 0) * 397) ^ value.GetHashCode();
+                    return (key != null ? key.GetHashCode() : 0) * 397 ^ value.GetHashCode();
                 }
             }
 

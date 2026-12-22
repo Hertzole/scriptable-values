@@ -4,6 +4,7 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Hertzole.ScriptableValues.Helpers;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Assertions;
 #if SCRIPTABLE_VALUES_PROPERTIES
@@ -21,20 +22,27 @@ namespace Hertzole.ScriptableValues
 #endif
     public abstract class ScriptableList : RuntimeScriptableObject, ICanBeReadOnly, INotifyCollectionChanged
     {
-        public static readonly PropertyChangingEventArgs clearOnStartChangingArgs = new PropertyChangingEventArgs(nameof(ClearOnStart));
+        [NoAutoStaticsCleanup]
         public static readonly PropertyChangedEventArgs clearOnStartChangedArgs = new PropertyChangedEventArgs(nameof(ClearOnStart));
-
-        public static readonly PropertyChangingEventArgs isReadOnlyChangingArgs = new PropertyChangingEventArgs(nameof(IsReadOnly));
+        [NoAutoStaticsCleanup]
         public static readonly PropertyChangedEventArgs isReadOnlyChangedArgs = new PropertyChangedEventArgs(nameof(IsReadOnly));
-
-        public static readonly PropertyChangingEventArgs setEqualityCheckChangingArgs = new PropertyChangingEventArgs(nameof(SetEqualityCheck));
+        [NoAutoStaticsCleanup]
         public static readonly PropertyChangedEventArgs setEqualityCheckChangedArgs = new PropertyChangedEventArgs(nameof(SetEqualityCheck));
-
-        public static readonly PropertyChangingEventArgs countChangingArgs = new PropertyChangingEventArgs(nameof(Count));
+        [NoAutoStaticsCleanup]
         public static readonly PropertyChangedEventArgs countChangedArgs = new PropertyChangedEventArgs(nameof(Count));
-
-        public static readonly PropertyChangingEventArgs capacityChangingArgs = new PropertyChangingEventArgs(nameof(Capacity));
+        [NoAutoStaticsCleanup]
         public static readonly PropertyChangedEventArgs capacityChangedArgs = new PropertyChangedEventArgs(nameof(Capacity));
+
+        [NoAutoStaticsCleanup]
+        public static readonly PropertyChangingEventArgs clearOnStartChangingArgs = new PropertyChangingEventArgs(nameof(ClearOnStart));
+        [NoAutoStaticsCleanup]
+        public static readonly PropertyChangingEventArgs isReadOnlyChangingArgs = new PropertyChangingEventArgs(nameof(IsReadOnly));
+        [NoAutoStaticsCleanup]
+        public static readonly PropertyChangingEventArgs setEqualityCheckChangingArgs = new PropertyChangingEventArgs(nameof(SetEqualityCheck));
+        [NoAutoStaticsCleanup]
+        public static readonly PropertyChangingEventArgs countChangingArgs = new PropertyChangingEventArgs(nameof(Count));
+        [NoAutoStaticsCleanup]
+        public static readonly PropertyChangingEventArgs capacityChangingArgs = new PropertyChangingEventArgs(nameof(Capacity));
 
         /// <summary>
         ///     If <c>true</c>, an equality check will be run before setting an item through the indexer to make sure the new
@@ -85,7 +93,7 @@ namespace Hertzole.ScriptableValues
 
         protected event NotifyCollectionChangedEventHandler? OnInternalCollectionChanged;
 
-        event NotifyCollectionChangedEventHandler INotifyCollectionChanged.CollectionChanged
+        event NotifyCollectionChangedEventHandler? INotifyCollectionChanged.CollectionChanged
         {
             add { OnInternalCollectionChanged += value; }
             remove { OnInternalCollectionChanged -= value; }

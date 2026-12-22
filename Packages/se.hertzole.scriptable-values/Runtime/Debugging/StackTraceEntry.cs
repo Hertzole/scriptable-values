@@ -43,9 +43,9 @@ namespace Hertzole.ScriptableValues.Debugging
             unchecked
             {
                 int hashCode = hour.GetHashCode();
-                hashCode = (hashCode * 397) ^ minute.GetHashCode();
-                hashCode = (hashCode * 397) ^ second.GetHashCode();
-                hashCode = (hashCode * 397) ^ (trace != null ? trace.GetHashCode() : 0);
+                hashCode = hashCode * 397 ^ minute.GetHashCode();
+                hashCode = hashCode * 397 ^ second.GetHashCode();
+                hashCode = hashCode * 397 ^ (trace != null ? trace.GetHashCode() : 0);
                 return hashCode;
             }
         }

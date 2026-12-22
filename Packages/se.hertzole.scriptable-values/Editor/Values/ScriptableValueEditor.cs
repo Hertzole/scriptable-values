@@ -68,11 +68,11 @@ namespace Hertzole.ScriptableValues.Editor
 
             if (value == null || string.IsNullOrEmpty(value.propertyPath))
             {
-                object currentValue = valueFieldInfo.GetValue(target);
+                object? currentValue = valueFieldInfo.GetValue(target);
 
                 valueLabel = new TextElementField("Value")
                 {
-                    value = currentValue == null ? "null" : currentValue.ToString(),
+                    value = currentValue == null ? "null" : currentValue.ToString() ?? "null",
                     style =
                     {
                         marginBottom = 16

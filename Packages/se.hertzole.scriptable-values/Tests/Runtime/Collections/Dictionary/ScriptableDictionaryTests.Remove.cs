@@ -71,7 +71,8 @@ namespace Hertzole.ScriptableValues.Tests
             Assert.IsNull(args.NewItems);
             Assert.AreEqual(-1, args.NewStartingIndex);
 
-            Assert.AreEqual(1, args.OldItems.Count, "The old items length is not correct.");
+            Assert.IsNotNull(args.OldItems);
+            Assert.AreEqual(1, args.OldItems!.Count, "The old items length is not correct.");
             Assert.AreEqual(new KeyValuePair<int, int>(key, value), args.OldItems[0], "The old item is not correct.");
             Assert.AreEqual(-1, args.OldStartingIndex, "The old index is not correct.");
         }
@@ -203,7 +204,8 @@ namespace Hertzole.ScriptableValues.Tests
             Assert.IsNull(args.NewItems);
             Assert.AreEqual(-1, args.NewStartingIndex);
 
-            Assert.AreEqual(1, args.OldItems.Count, "The old items length is not correct.");
+            Assert.IsNotNull(args.OldItems);
+            Assert.AreEqual(1, args.OldItems!.Count, "The old items length is not correct.");
             Assert.AreEqual(new KeyValuePair<int, int>(key, value), args.OldItems[0], "The old item is not correct.");
             Assert.AreEqual(-1, args.OldStartingIndex, "The old index is not correct.");
         }
@@ -391,7 +393,8 @@ namespace Hertzole.ScriptableValues.Tests
             Assert.IsNull(args.NewItems);
             Assert.AreEqual(-1, args.NewStartingIndex);
 
-            Assert.AreEqual(1, args.OldItems.Count, "The old items length is not correct.");
+            Assert.IsNotNull(args.OldItems);
+            Assert.AreEqual(1, args.OldItems!.Count, "The old items length is not correct.");
             Assert.AreEqual(pair, args.OldItems[0], "The old item is not correct.");
             Assert.AreEqual(-1, args.OldStartingIndex, "The old index is not correct.");
         }

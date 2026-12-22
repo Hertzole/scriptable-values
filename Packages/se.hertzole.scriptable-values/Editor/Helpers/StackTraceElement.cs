@@ -236,10 +236,12 @@ namespace Hertzole.ScriptableValues.Editor
             if (element is Label label)
             {
                 StackTraceEntry entry = target.Invocations[index];
-                StackFrame frame = entry.trace.GetFrame(0);
+                StackFrame? frame = entry.trace.GetFrame(0);
                 // Set text to [HH:MM:SS] MethodName (Line:Column)
                 label.text =
-                    $"[{entry.hour:00}:{entry.minute:00}:{entry.second:00}] {frame.GetMethod().Name} ({frame.GetFileLineNumber()}:{frame.GetFileColumnNumber()})";
+                    frame == null
+                        ? $"[{entry.hour:00}:{entry.minute:00}:{entry.second:00}] Unknown"
+                        : $"[{entry.hour:00}:{entry.minute:00}:{entry.second:00}] {frame.GetMethod()?.Name ?? "Unknown method"} ({frame.GetFileLineNumber()}:{frame.GetFileColumnNumber()})";
             }
         }
 
@@ -289,7 +291,7 @@ namespace Hertzole.ScriptableValues.Editor
                     continue;
                 }
 
-                StackFrame frame = entry.trace.GetFrame(0);
+                StackFrame? frame = entry.trace.GetFrame(0);
                 // Open the frame in the code editor.
                 OpenStackFrame(frame);
             }
@@ -315,8 +317,8 @@ namespace Hertzole.ScriptableValues.Editor
                 }
 
                 // Add all the frames.
-                StackFrame[]? frames = stackTrace.trace.GetFrames();
-                if (frames != null)
+                StackFrame[] frames = stackTrace.trace.GetFrames();
+                if (frames.Length > 0)
                 {
                     stackFrames.AddRange(frames);
                 }
@@ -472,8 +474,13 @@ namespace Hertzole.ScriptableValues.Editor
         /// </summary>
         /// <param name="methodInfo">The method to get the name of.</param>
         /// <returns>A pretty name.</returns>
-        private static string GetMethodName(MethodBase methodInfo)
+        private static string GetMethodName(MethodBase? methodInfo)
         {
+            if (methodInfo == null)
+            {
+                return "Unknown method";
+            }
+
             StringBuilder sb = new StringBuilder();
 
             if (methodInfo.DeclaringType != null)
@@ -521,8 +528,13 @@ namespace Hertzole.ScriptableValues.Editor
         ///     Tries to open a stack frame in the code editor.
         /// </summary>
         /// <param name="frame">The frame to get the details from.</param>
-        private static void OpenStackFrame(StackFrame frame)
+        private static void OpenStackFrame(StackFrame? frame)
         {
+            if (frame == null)
+            {
+                return;
+            }
+
             string? fileName = frame.GetFileName();
             // If there's no file name, stop because we can't open it.
             if (string.IsNullOrEmpty(fileName))
