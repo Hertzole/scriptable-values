@@ -7,18 +7,30 @@ env:
   UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
   UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
   UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+  BASE_UNITY_VERSION: 6000.0.85f2
 
 concurrency:
   group: main
   cancel-in-progress: true
 
 jobs:
+  base_version:
+    name: Base Unity version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Export BASE_UNITY_VERSION
+        id: version
+        run: echo "version=$BASE_UNITY_VERSION" >> "$GITHUB_OUTPUT"
+
   generator-tests:
     name: Generator tests
     uses: ./.github/workflows/generator-tests.yml
 
   unity-tests:
     name: Run ${{ matrix.unity-version }} tests
+    needs: base_version
     uses: ./.github/workflows/unity-tests.yml
     strategy:
       fail-fast: false
@@ -26,7 +38,7 @@ jobs:
         unity-version:
           - 2021.3.45f2
           - 2022.3.62f2
-          - 6000.0.87f1
+          - ${{ needs.base_version.outputs.version }}
           - 6000.3.31f1
           - 6000.7.1f1
     secrets:
@@ -38,9 +50,11 @@ jobs:
       unity-version: ${{ matrix.unity-version }}
 
   sonarscan:
-    needs: [unity-tests, generator-tests]
+    needs: [unity-tests, generator-tests, base_version]
     name: SonarQube Scan
     uses: ./.github/workflows/sonar-scan.yml
+    with:
+      base-unity-version: ${{ needs.base_version.outputs.version }}
     secrets:
       sonar-token: ${{ secrets.SONAR_TOKEN }}
       unity-license: ${{ secrets.UNITY_LICENSE }}
@@ -49,8 +63,9 @@ jobs:
 
   build-docs:
     name: Build documentation
+    needs: base_version
     runs-on: ubuntu-latest
-    container: unityci/editor:ubuntu-6000.0.87f1-base-4.0.0
+    container: unityci/editor:ubuntu-${{ needs.base_version.outputs.version }}-base-4.0.0
     steps:
       # Checkout the repo
       - name: Checkout
