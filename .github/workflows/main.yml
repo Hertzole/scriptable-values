@@ -49,18 +49,6 @@ jobs:
     with:
       unity-version: ${{ matrix.unity-version }}
 
-  sonarscan:
-    needs: [unity-tests, generator-tests, base_version]
-    name: SonarQube Scan
-    uses: ./.github/workflows/sonar-scan.yml
-    with:
-      base-unity-version: ${{ needs.base_version.outputs.version }}
-    secrets:
-      sonar-token: ${{ secrets.SONAR_TOKEN }}
-      unity-license: ${{ secrets.UNITY_LICENSE }}
-      unity-email: ${{ secrets.UNITY_EMAIL }}
-      unity-password: ${{ secrets.UNITY_PASSWORD }}
-
   build-docs:
     name: Build documentation
     needs: base_version
@@ -140,7 +128,7 @@ jobs:
 
   combine-pages:
     name: Combine Pages
-    needs: [build-docs, sonarscan]
+    needs: [build-docs]
     runs-on: ubuntu-latest
     steps:
       # Donwload docs artifact
@@ -149,14 +137,6 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: docs_output
-          path: result
-
-      # Download coverage report
-      - name: Download coverage report
-        id: download-coverage
-        uses: actions/download-artifact@v8
-        with:
-          name: coverage-report
           path: result
 
       # Upload pages artifact
