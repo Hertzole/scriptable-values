@@ -127,7 +127,7 @@ jobs:
       - name: Build documentation
         run: |
           cd docs
-          npm install
+          npm ci
           npm run build
 
       # Upload docs artifact
