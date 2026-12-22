@@ -1,7 +1,7 @@
 #if !NET6_0_OR_GREATER
 using JetBrains.Annotations;
 
-namespace System.Collections.Generic
+namespace System.Linq
 {
     internal static class CollectionExtensions
     {
