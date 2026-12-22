@@ -85,6 +85,8 @@ namespace Hertzole.ScriptableValues.Tests
             Assert.That(success, Is.False, "EnsureCapacity should fail.");
         }
 
+        // No need to test these in .NET 6+ because they are library functions.
+#if !NET6_0_OR_GREATER
         [Test]
         [TestCaseSource(nameof(GetNonEnumeratedCountCases))]
         public void TryGetNonEnumeratedCount_Success(IEnumerable<int> enumerable, int expectedCount)
@@ -133,5 +135,6 @@ namespace Hertzole.ScriptableValues.Tests
                 return GetEnumerator();
             }
         }
+#endif
     }
 }
