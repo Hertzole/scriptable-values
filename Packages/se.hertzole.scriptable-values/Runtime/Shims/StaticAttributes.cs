@@ -3,10 +3,10 @@ using System;
 
 namespace Unity.Scripting.LifecycleManagement
 {
-    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Field)]
+    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Event | AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Struct, AllowMultiple = false)]
     internal sealed class NoAutoStaticsCleanupAttribute : Attribute { }
 
-    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Field)]
+    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Event | AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Struct, AllowMultiple = false)]
     internal sealed class AutoStaticsCleanupAttribute : Attribute { }
 }
 #endif
