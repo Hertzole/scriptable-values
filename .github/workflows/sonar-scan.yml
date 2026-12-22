@@ -14,7 +14,7 @@ jobs:
   sonarscan:
     name: SonarScan
     runs-on: ubuntu-latest
-    container: unityci/editor:ubuntu-6000.0.59f2-base-3.1.0
+    container: unityci/editor:ubuntu-6000.0.87f1-base-4.0.0
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -48,7 +48,7 @@ jobs:
 
       - name: Download generator coverage results
         id: download-generator-coverage
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: 'generator-test-results'
           path: Coverage/generator

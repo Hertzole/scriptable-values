@@ -22,7 +22,7 @@ jobs:
             Packages/se.hertzole.scriptable-values/LICENSE.md
 
       - name: Create pull request
-        uses: peter-evans/create-pull-request@v5
+        uses: peter-evans/create-pull-request@v8
         with:
           title: Update license
           commit-message: "chore: update license"

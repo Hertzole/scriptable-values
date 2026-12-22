@@ -26,10 +26,9 @@ jobs:
         unity-version:
           - 2021.3.45f2
           - 2022.3.62f2
-          - 6000.0.59f2
-          - 6000.3.18f1
-          - 6000.4.12f1
-          - 6000.5.1f1
+          - 6000.0.87f1
+          - 6000.3.31f1
+          - 6000.7.1f1
     secrets:
       unity-license: ${{ secrets.UNITY_LICENSE }}
       unity-email: ${{ secrets.UNITY_EMAIL }}
@@ -51,11 +50,11 @@ jobs:
   build-docs:
     name: Build documentation
     runs-on: ubuntu-latest
-    container: unityci/editor:ubuntu-6000.0.59f2-base-3.1.0
+    container: unityci/editor:ubuntu-6000.0.87f1-base-4.0.0
     steps:
       # Checkout the repo
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -73,7 +72,7 @@ jobs:
       - name: Setup .NET
         uses: fast-actions/setup-dotnet@v1
         with:
-          sdk-version: "8.x"
+          sdk-version: "10.x"
 
       # Install tools
       - name: Install .NET tools
