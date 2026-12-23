@@ -1,3 +1,9 @@
+# 2.1.3 - 2026-12-23
+
+### Fixed
+
+- Compilation errors in Unity 7/.NET 6+
+
 # 2.1.2 - 2026-06-25
 
 ### Fixed
